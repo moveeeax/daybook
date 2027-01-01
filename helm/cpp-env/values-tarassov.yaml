@@ -4,8 +4,8 @@
 #   Postgres  CNPG cluster `postgresql` in ns `db`: own role `daybook`,
 #             own database `daybook`
 #   Redis     the Sentinel Redis in ns `redis`, own logical DB 5
-#   Mail      Mailpit in this namespace, not published
-#             (kubectl port-forward svc/mailpit 8025)
+#   Mail      Brevo SMTP relay. Login and password are the ones the site in
+#             ns `www` uses (Deployment env and Secret `api-tarassov-me`)
 #
 # The frontend is the only public entry point and proxies /api to the API.
 # Secrets are not here; pass them at install:
@@ -18,6 +18,10 @@
 #     --set cpp-worker.externalDatabase.password="$DB_PASS" \
 #     --set cpp-api.externalRedis.password="$REDIS_PASS" \
 #     --set cpp-worker.externalRedis.password="$REDIS_PASS" \
+#     --set cpp-api.mail.smtpUsername="$SMTP_USER" \
+#     --set cpp-worker.mail.smtpUsername="$SMTP_USER" \
+#     --set cpp-api.mail.smtpPassword="$SMTP_PASS" \
+#     --set cpp-worker.mail.smtpPassword="$SMTP_PASS" \
 #     --set cpp-api.auth.jwtSecret="$JWT_SECRET" \
 #     --set cpp-worker.auth.jwtSecret="$JWT_SECRET" \
 #     --set cpp-api.image.tag="$TAG" --set cpp-worker.image.tag="$TAG" \
@@ -40,7 +44,7 @@ kafka:
 jaeger:
   enabled: false
 mailpit:
-  enabled: true
+  enabled: false
 
 cpp-api:
   externalDatabase:
@@ -65,6 +69,15 @@ cpp-api:
     enabled: true
     trustProxy: true
     trustedProxyCount: 2
+  mail:
+    enabled: true
+    viaJobs: true
+    smtpHost: smtp-relay.brevo.com
+    smtpPort: 587
+    smtpUseTls: true
+    from: noreply@tarassov.me
+    fromName: Daybook
+    subjectPrefix: "[Daybook] "
   tracing:
     enabled: false
 
@@ -83,6 +96,15 @@ cpp-worker:
   app:
     baseUrl: "https://daybook.tarassov.me"
     name: "Daybook"
+  mail:
+    enabled: true
+    viaJobs: true
+    smtpHost: smtp-relay.brevo.com
+    smtpPort: 587
+    smtpUseTls: true
+    from: noreply@tarassov.me
+    fromName: Daybook
+    subjectPrefix: "[Daybook] "
   tracing:
     enabled: false
 
