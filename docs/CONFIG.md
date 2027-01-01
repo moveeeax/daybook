@@ -220,6 +220,7 @@ For URL components: `REDIS_HOST`, `REDIS_PORT`.
 | Env | JSON key | Type | Default | Notes |
 |---|---|---|---|---|
 | `CONTENT_ENABLED` | `content.enabled` | bool | `false` | Master switch for the posts/uploads/sitemap module (`PostsController`, `ContentPagesController`, `UploadController`) — same on/off pattern as `JOBS_ENABLED`. Routes are always registered; handlers 404 while off (`/sitemap.xml` degrades to a root-only sitemap instead — see the content module design doc). |
+| `NOTES_ENABLED` | `notes.enabled` | bool | `false` | Master switch for the notes module (private Markdown notes under `/api/v1/notes`). Switched-off routes answer 404 |
 
 The module's public paths (`/posts/*`, `/sitemap.xml`, `/api/v1/public/posts`,
 `/api/v1/public/posts/*`, `/uploads/*`) come from its `Module.cpp`. A

@@ -66,6 +66,8 @@ cpp-api:
   # Nobody signs up: accounts come from --create-admin and admin invitations.
   auth:
     registrationEnabled: false
+  notes:
+    enabled: true
   # Two proxies are in front: the ingress and the frontend nginx.
   rateLimit:
     enabled: true

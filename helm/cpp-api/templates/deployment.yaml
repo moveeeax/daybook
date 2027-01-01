@@ -194,6 +194,8 @@ spec:
             - name: JOBS_MAX_RETRIES
               value: {{ .Values.jobs.maxRetries | quote }}
             # Content module (posts/uploads/sitemap) — api-side only
+            - name: NOTES_ENABLED
+              value: {{ .Values.notes.enabled | quote }}
             - name: CONTENT_ENABLED
               value: {{ .Values.content.enabled | quote }}
             # billing module — master switch plus the non-secret

@@ -38,6 +38,7 @@
 #include "modules/content/api/ContentPagesController.hpp"
 #include "modules/content/api/PostsController.hpp"
 #include "modules/content/api/UploadController.hpp"
+#include "modules/notes/api/NotesController.hpp"
 #include "platform/http/Middleware.hpp"
 
 namespace Api {

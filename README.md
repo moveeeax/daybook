@@ -56,8 +56,9 @@ the value here is the integration glue, and that glue assumes containers.
 - Four roots: `platform` (technical code), `core` (users, auth, account, admin),
   `modules` (optional features) and `app` (composition). A gate enforces which
   may include which.
-- Two modules ship, both off by default: `content` (posts, uploads, sitemap;
-  `CONTENT_ENABLED`) and `billing` (wallet, PayPal top-ups; `BILLING_ENABLED`).
+- Three modules ship, all off by default: `notes` (private Markdown notes;
+  `NOTES_ENABLED`), `content` (posts, uploads, sitemap; `CONTENT_ENABLED`) and
+  `billing` (wallet, PayPal top-ups; `BILLING_ENABLED`).
   A switched-off module answers 404 and the SPA hides its pages. A module you do
   not need is removed with `python3 scripts/gates remove-module <name>`.
 

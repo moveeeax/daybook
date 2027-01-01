@@ -249,6 +249,10 @@ jobs:
 # paths (/posts/*, /sitemap.xml, /api/v1/public/posts,
 # /api/v1/public/posts/*, /uploads/*) to that override — see docs/CONFIG.md.
 # ---------------------------------------------------------------
+# Private Markdown notes (modules/notes). Off by default.
+notes:
+  enabled: false
+
 content:
   enabled: false
 
