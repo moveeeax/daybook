@@ -1,20 +1,25 @@
-# C++ REST Service Template
+# Daybook
 
-Enterprise baseline for a C++20 REST service. Fork it, point it at your Postgres/Redis,
-and start writing endpoints instead of reinventing auth, rate limiting, tracing, and DLQs.
+Source of [daybook.tarassov.me](https://daybook.tarassov.me), built on
+[cpp-rapid-rest-template](https://github.com/moveeeax/cpp-rapid-rest-template).
+No features of its own are here yet; the rest of this file describes the base.
 
-<!-- Live badges point at the canonical repo; a fork replaces or drops them. -->
-[![CI](https://github.com/moveeeax/cpp-rapid-rest-template/actions/workflows/ci.yml/badge.svg)](https://github.com/moveeeax/cpp-rapid-rest-template/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/moveeeax/cpp-rapid-rest-template)](https://github.com/moveeeax/cpp-rapid-rest-template/releases)
-![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)
-![Drogon](https://img.shields.io/badge/Drogon-HTTP%20Framework-green.svg)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-336791.svg)
-![Redis](https://img.shields.io/badge/Redis-7-DC382D.svg)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![CI](https://github.com/moveeeax/daybook/actions/workflows/ci.yml/badge.svg)](https://github.com/moveeeax/daybook/actions/workflows/ci.yml)
 
-**Status:** 2.0.0 release candidate. The template is meant to be forked as a
-base for real services; breaking changes follow SemVer. Issues and PRs welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+## Template updates
+
+```bash
+git remote add upstream https://github.com/moveeeax/cpp-rapid-rest-template.git
+git config remote.upstream.tagOpt --no-tags   # a pushed v* tag starts a release
+git fetch upstream
+git switch -c chore/template-sync master
+git merge upstream/master
+```
+
+Merge the sync PR with a merge commit: a squash loses the common history and the
+next sync conflicts again. Internal names (`cpp-api` charts, `cpp_api_template`
+binaries) stay as in the template for the same reason. The cluster install
+command is in `helm/cpp-env/values-tarassov.yaml`.
 
 ## Contents
 
@@ -184,8 +189,8 @@ dependency layer (falls back to the upstream template cache) so the first build
 is minutes, not ~30.
 
 ```bash
-git clone https://github.com/moveeeax/cpp-rapid-rest-template.git my-service
-cd my-service
+git clone https://github.com/moveeeax/daybook.git
+cd daybook
 
 make doctor        # verify Docker + VM memory before the first (cold) build
 make warm-cache    # optional: prime the vcpkg dependency layer (~30 min -> ~3)

@@ -1,10 +1,9 @@
 # ═══════════════════════════════════════════════════════════════
-# cpp-rapid-rest-template.tarassov.me — the template on the shared infra of
-# the tarassov.me cluster (arm64).
+# daybook.tarassov.me on the shared infra of the tarassov.me cluster (arm64).
 #
-#   Postgres  CNPG cluster `postgresql` in ns `db`: own role
-#             `cpp-rapid-rest-template`, own database `cpp_rapid_rest_template`
-#   Redis     the Sentinel Redis in ns `redis`, own logical DB 4
+#   Postgres  CNPG cluster `postgresql` in ns `db`: own role `daybook`,
+#             own database `daybook`
+#   Redis     the Sentinel Redis in ns `redis`, own logical DB 5
 #   Mail      Mailpit in this namespace, not published
 #             (kubectl port-forward svc/mailpit 8025)
 #
@@ -12,8 +11,8 @@
 # Secrets are not here; pass them at install:
 #
 #   helm dependency build helm/cpp-env
-#   helm upgrade --install cpp-rapid-rest-template helm/cpp-env \
-#     -n cpp-rapid-rest-template --create-namespace \
+#   helm upgrade --install daybook helm/cpp-env \
+#     -n daybook --create-namespace \
 #     -f helm/cpp-env/values-tarassov.yaml \
 #     --set cpp-api.externalDatabase.password="$DB_PASS" \
 #     --set cpp-worker.externalDatabase.password="$DB_PASS" \
@@ -46,22 +45,20 @@ mailpit:
 cpp-api:
   externalDatabase:
     host: postgresql-rw.db.svc.cluster.local
-    name: cpp_rapid_rest_template
-    user: cpp-rapid-rest-template
+    name: daybook
+    user: daybook
     replicaHost: postgresql-ro.db.svc.cluster.local
   externalRedis:
     url: "tcp://redis-redis-ha.redis.svc.cluster.local:6379"
     useSentinel: true
     masterName: mymaster
     sentinelNodes: "redis-redis-ha-announce-0.redis.svc.cluster.local:26379,redis-redis-ha-announce-1.redis.svc.cluster.local:26379,redis-redis-ha-announce-2.redis.svc.cluster.local:26379"
-    db: 4
+    db: 5
   externalKafka:
     enabled: false
   app:
-    baseUrl: "https://cpp-rapid-rest-template.tarassov.me"
-    name: "C++ REST Template"
-  content:
-    enabled: true
+    baseUrl: "https://daybook.tarassov.me"
+    name: "Daybook"
   # Registration is open to the internet. Two proxies are in front: the
   # ingress and the frontend nginx.
   rateLimit:
@@ -74,18 +71,18 @@ cpp-api:
 cpp-worker:
   externalDatabase:
     host: postgresql-rw.db.svc.cluster.local
-    name: cpp_rapid_rest_template
-    user: cpp-rapid-rest-template
+    name: daybook
+    user: daybook
     replicaHost: postgresql-ro.db.svc.cluster.local
   externalRedis:
     url: "tcp://redis-redis-ha.redis.svc.cluster.local:6379"
     useSentinel: true
     masterName: mymaster
     sentinelNodes: "redis-redis-ha-announce-0.redis.svc.cluster.local:26379,redis-redis-ha-announce-1.redis.svc.cluster.local:26379,redis-redis-ha-announce-2.redis.svc.cluster.local:26379"
-    db: 4
+    db: 5
   app:
-    baseUrl: "https://cpp-rapid-rest-template.tarassov.me"
-    name: "C++ REST Template"
+    baseUrl: "https://daybook.tarassov.me"
+    name: "Daybook"
   tracing:
     enabled: false
 
@@ -98,11 +95,11 @@ cpp-frontend:
     certManager:
       clusterIssuer: letsencrypt-prod
     hosts:
-      - host: cpp-rapid-rest-template.tarassov.me
+      - host: daybook.tarassov.me
         paths:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: cpp-rapid-rest-template-tls
+      - secretName: daybook-tls
         hosts:
-          - cpp-rapid-rest-template.tarassov.me
+          - daybook.tarassov.me

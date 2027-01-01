@@ -98,7 +98,7 @@ cpp-api:
   fullnameOverride: api
   replicaCount: 1
   image:
-    repository: ghcr.io/moveeeax/cpp-rapid-rest-template
+    repository: ghcr.io/moveeeax/daybook
     # NOTE: release.yml strips the tag's leading v — GHCR carries 1.5.3, not
     # v1.5.3. A v-prefixed pin here pulls a tag that does not exist
     # (downstream bump: cyber-accountant 80996a7).
@@ -161,7 +161,7 @@ cpp-worker:
   fullnameOverride: worker
   replicaCount: 1
   image:
-    repository: ghcr.io/moveeeax/cpp-rapid-rest-template-worker
+    repository: ghcr.io/moveeeax/daybook-worker
     tag: "1.7.0"       # unprefixed — see the cpp-api image note
     pullPolicy: Always
   nodeSelector:
@@ -216,7 +216,7 @@ cpp-frontend:
   fullnameOverride: web
   replicaCount: 1
   image:
-    repository: ghcr.io/moveeeax/cpp-rapid-rest-template-frontend
+    repository: ghcr.io/moveeeax/daybook-frontend
     tag: "1.7.0"       # unprefixed — see the cpp-api image note
     pullPolicy: Always
   nodeSelector:
