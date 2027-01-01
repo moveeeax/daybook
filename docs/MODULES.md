@@ -6,7 +6,7 @@ This is the only step-by-step procedure for adding and removing a feature.
 
 A module is an optional feature in `src/modules/<name>/`. It may include
 `platform/`, `core/users` and itself, never another module, and core never
-includes it. There are no generators: copy `src/modules/content/`.
+includes it. There are no generators: copy `src/modules/notes/`.
 
 ## What a module owns
 
@@ -14,7 +14,7 @@ includes it. There are no generators: copy `src/modules/content/`.
 | --- | --- |
 | `src/modules/<name>/Module.{hpp,cpp}` | a `Platform::Feature` (`src/platform/module/Feature.hpp`): name, public paths, startup, job types, periodic tasks |
 | `src/modules/<name>/{api,app,domain,data}/` | HTTP, use cases, types and rules, storage; `emails/` or `jobs/` where needed |
-| `frontend/src/modules/<name>/` | `index.tsx` exports a `FrontModule` (`frontend/src/platform/lib/module.ts`): routes, admin tiles, account link, user card. A route with `layout: 'shell'` renders in the glass shell (`app/shell`, `platform/kit`). Module-only types go in `lib/` (see billing's `lib/types.ts`) |
+| `frontend/src/modules/<name>/` | `index.tsx` exports a `FrontModule` (`frontend/src/platform/lib/module.ts`): routes, admin tiles, account link, user card. A route with `layout: 'shell'` renders in the glass shell (`app/shell`, `platform/kit`). Module-only types go in `lib/` (see notes' `lib/types.ts`) |
 | `migrations/modules/<name>/` | its schema |
 | `tests/modules/<name>/{unit,integration,api,e2e,fuzz}/` | its tests; fuzz harnesses are declared in `fuzz/fuzz.cmake` |
 | `templates/email/<name>/` | its e-mail templates |
@@ -36,7 +36,7 @@ TypeScript export. `remove-module` relies on that.
    features and must not serve their routes.
 4. If the module can be switched off, add `Enabled.hpp` with a
    `<name>.enabled` key and set `.enabled` and `.routes` in `Module.cpp` (see
-   `modules/content`). Switched-off routes answer 404 before the handler, so
+   `modules/notes`). Switched-off routes answer 404 before the handler, so
    handlers do not check. The `routes` gate fails on a controller route that
    `.routes` misses.
 5. Each new config key goes into `config/config.json`,
@@ -102,18 +102,6 @@ It does **not** see these, so search them for the module's name and env vars:
 - the `values*.yaml`, `configmap.yaml` and `secret.yaml` files under `helm/`;
 - `docker/docker-compose.yml` and `docker/.env.everything`;
 - prose about the module in CONFIG.md and other docs.
-
-### Leftovers of the shipped modules
-
-- `content`: the `/sitemap.xml`, `/posts/` and `/uploads/` locations in
-  `frontend/nginx.conf` and `helm/cpp-frontend/templates/configmap.yaml`; the
-  upload body cap (`client_max_body_size` in those two files,
-  `ingress.proxyBodySize` in `helm/cpp-env`); the `uploads` volume in the API
-  and worker Deployments and `storage.local.root` in the API ConfigMap.
-  `platform/storage` stays, though no other code calls it.
-- `billing`: `helm/cpp-api/templates/secret.yaml` reads
-  `.Values.billing.paypal.clientSecret`. Remove that together with the
-  `billing` values, or the chart will not render.
 
 ### Regenerate and check
 

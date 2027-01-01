@@ -22,7 +22,6 @@ question instead of grepping the tree.
 | [`CONVENTIONS.md`](CONVENTIONS.md) | How to write each layer, gotchas, what NOT to abstract |
 | [`CONFIG.md`](CONFIG.md) | Single table mapping every JSON key ↔ env var ↔ default |
 | [`TESTING.md`](TESTING.md) | Test buckets (unit/integration/api/e2e), day-to-day loops incl. the `.devcontainer` zero-setup inner loop, coverage, nightly libFuzzer targets (`tests/fuzz/`), the disabled-race note |
-| [`../src/modules/billing/data/Wallet.hpp`](../src/modules/billing/data/Wallet.hpp) | Billing module core (PayPal top-ups → credit wallet): append-only ledger, idempotent capture/refund — the canonical example of the no-self-referencing-upsert accumulation pattern. Controllers in `src/modules/billing/api/BillingController.hpp` / `AdminBillingController.hpp`, transactional emails in `src/modules/billing/emails/BillingEmails.hpp` |
 | [`openapi.yaml`](openapi.yaml) | OpenAPI 3.1 spec for every registered route. The `openapi-drift` gate keeps it honest; `frontend/npm run gen:api` consumes it for typed client |
 | [`config-sync-allowlist.txt`](config-sync-allowlist.txt) | Commented exceptions for the `config-sync` gate: config reads the extractor regex can't see, and keys deliberately absent from the config jsons |
 

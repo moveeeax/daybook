@@ -239,47 +239,9 @@ jobs:
   maxRetries: 3
 
 # ---------------------------------------------------------------
-# Content module (posts/uploads/sitemap) — disabled by default, same on/off
-# pattern as Jobs above. API-side only, no cpp-worker equivalent.
-# Env vars set: CONTENT_ENABLED
-#
-# This chart has no values-driven API_PUBLIC_PATHS override today. If a
-# deployment injects one anyway (e.g. via a raw env override outside this
-# chart's schema), enabling content here also requires adding its public
-# paths (/posts/*, /sitemap.xml, /api/v1/public/posts,
-# /api/v1/public/posts/*, /uploads/*) to that override — see docs/CONFIG.md.
-# ---------------------------------------------------------------
 # Private Markdown notes (modules/notes). Off by default.
 notes:
   enabled: false
-
-content:
-  enabled: false
-
-# ---------------------------------------------------------------
-# billing module; same on/off
-# pattern as Jobs above. Env vars set: BILLING_ENABLED, PAYPAL_ENV,
-# PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET (via the chart Secret),
-# PAYPAL_WEBHOOK_ID, PAYPAL_RETURN_URL, PAYPAL_CANCEL_URL.
-# clientSecret MUST stay empty here — deploys pass it via --set or an
-# external secret (the helm-render gate asserts no tracked overlay
-# renders a non-empty credential Secret).
-# ---------------------------------------------------------------
-billing:
-  enabled: false
-  provider: paypal
-  currency: USD
-  creditsPerUnit: 100
-  minAmountCents: 100
-  maxAmountCents: 100000
-  paypal:
-    environment: sandbox   # sandbox | live
-    clientId: ""
-    clientSecret: ""       # Set via --set or external secret (sourced into PAYPAL_CLIENT_SECRET)
-    webhookId: ""
-    returnUrl: ""
-    cancelUrl: ""
-
 
 # ---------------------------------------------------------------
 # Rate limiting — Redis-backed throttle applied by the middleware chain

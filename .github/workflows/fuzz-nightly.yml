@@ -1,7 +1,7 @@
 name: Fuzz nightly
 
-# libFuzzer over the byte-facing parsers (traceparent header, PayPal decimal
-# amounts, config ${VAR} expansion, request-path matching). Nightly, not
+# libFuzzer over the byte-facing parsers (traceparent header,
+# config ${VAR} expansion, request-path matching). Nightly, not
 # per-PR: fuzzing pays off through accumulated wall-clock and a GROWING
 # corpus, so the corpus is carried between runs via the Actions cache and
 # each run extends it.

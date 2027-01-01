@@ -15,7 +15,7 @@ A module's files go to `migrations/modules/<name>/`, core ones to `migrations/`.
 Use `CREATE TABLE IF NOT EXISTS`, indexes, and an `updated_at` trigger on the
 shared `touch_updated_at()` function from
 `migrations/000_updated_at_trigger.sql` (see
-`migrations/modules/content/006_add_posts.sql`). Migrations are applied at boot
+`migrations/modules/notes/100_notes.sql`). Migrations are applied at boot
 in numeric order by `MigrationRunner` under an advisory lock.
 
 ## 2. Domain DTO: `domain/<Entity>.hpp`
@@ -35,8 +35,7 @@ case there if your entity has a sensitive field.
 
 ## 3. Repository: `data/<Entity>Repository.{hpp,cpp}`
 
-Extend `CrudBase` (model after `RoleRepository`, or `PostRepository`, which
-keeps the `CrudBase` table in its `.cpp`; `UserRepository` is hand-written
+Extend `CrudBase` (model after `RoleRepository`; `UserRepository` is hand-written
 because it joins roles):
 
 - `class FooRepository : public CrudBase<FooRepository, Domain::Foo, std::string>`
@@ -79,7 +78,7 @@ because it joins roles):
 
 ## 4. Controller: `api/<Entity>Controller.{hpp,cpp}`
 
-Model after `PostsController`: route macros and declarations in the `.hpp`,
+Model after `NotesController`: route macros and declarations in the `.hpp`,
 handler bodies in the `.cpp`. Includes: `platform/http/Guards.hpp`,
 `platform/http/HandlerSupport.hpp`, `platform/http/RequestUtils.hpp`, `platform/http/Validation.hpp`,
 `platform/utils/ErrorResponse.hpp` — **never** `app/Api.hpp` (include cycle).
@@ -123,8 +122,8 @@ Storage has one shape, in the owner's `data/` folder:
   with a fake. Where steps must share a transaction it is a unit of work
   (`core/users/data/UserStore.hpp`).
 
-`modules/content/data/` is the smallest example. Code without rules calls the
-repository and needs no store.
+Code without rules calls the repository and needs no store, as
+`modules/notes/` does.
 
 ## 5. Routes and OpenAPI
 
@@ -215,10 +214,10 @@ These don't fall out of reading the code; they were learned the hard way.
 17. **Multi-table test cleanup goes through `TestHelpers::wipe_app_data()`.** It is the one place that knows the FK order (users CASCADE before extra roles; audit_log and used_tokens ride one TRUNCATE) and re-seeds migration 001's two roles. Don't hand-roll TRUNCATE/DELETE sequences in fixtures.
 18. **Never accumulate with a self-referencing upsert** (`INSERT ... ON CONFLICT (k) DO UPDATE SET x = t.x + EXCLUDED.x`) through `Database::execute_write`. In a downstream fork every second-or-later write computed as though the existing row's value were 0 — invisible for positive deltas, fatal for negative ones (`CHECK` violations on refunds). CI evidence proved the conflicting row WAS detected and visible earlier in the same transaction, yet the self-referencing SET still read it as absent; the root cause was never found (forensics: site fork, commit b676430). Safe idiom: `INSERT ... ON CONFLICT DO NOTHING` (materialize the row so it can be locked) → `SELECT ... FOR UPDATE` → compute the new total in C++ → plain `UPDATE`.
 19. **After-response side effects go through the 4-arg `with_repo_errors` overload** (email dispatch, enqueue, webhook fire): `after_fn` runs once the guarded block completed, OUTSIDE the catch ladder, so a throwing side effect can never fire `callback` a second time. Stash results into a `std::optional` captured by reference if `after_fn` needs them (learned downstream: a receipt-email dispatch inside the guarded lambda double-fired the callback).
-20. **Events that must not be lost go through the transactional outbox** (`src/platform/jobs/Outbox.hpp`, migration 010, opt-in via `OUTBOX_DRAIN_INTERVAL_SEC`). The after-response hook above is best-effort BY DESIGN: a process dying between the DB commit and `Jobs::submit` loses the event, and a failed submit is only logged. Fine for a re-requestable confirm-email; not fine for money paths, where "wallet debited but the receipt/webhook never fired" is a truth defect someone repairs by hand. There, write the event in the SAME transaction as the ledger write — commit makes both durable, rollback erases both — and the periodic drain relays it to the job queue (at-least-once; handlers must tolerate a duplicate, which Jobs' retry/lease paths already require). A billing-fork receipt dispatch is three lines inside the existing wallet transaction:
+20. **Events that must not be lost go through the transactional outbox** (`src/platform/jobs/Outbox.hpp`, migration 010, opt-in via `OUTBOX_DRAIN_INTERVAL_SEC`). The after-response hook above is best-effort BY DESIGN: a process dying between the DB commit and `Jobs::submit` loses the event, and a failed submit is only logged. Fine for a re-requestable confirm-email; not fine for money paths, where "wallet debited but the receipt/webhook never fired" is a truth defect someone repairs by hand. There, write the event in the SAME transaction as the ledger write — commit makes both durable, rollback erases both — and the periodic drain relays it to the job queue (at-least-once; handlers must tolerate a duplicate, which Jobs' retry/lease paths already require). A receipt dispatch in a billing fork is three lines inside the existing wallet transaction:
     ```cpp
     // inside Database::execute_transaction([&](auto& txn) { ... ledger write ... 
-    if (result.credited)  // same dedupe gate BillingEmails::receipt documents
+    if (result.credited)  // same dedupe gate a receipt e-mail needs
         Jobs::Outbox::enqueue(txn, Email::SendEmail::kJobType,
                               {{"to", user.email}, {"subject", subject}, {"text", text}});
     ```
@@ -247,5 +246,4 @@ These don't fall out of reading the code; they were learned the hard way.
 | Validate Helm render | `make helm-validate` |
 | Worked CRUD example | `docs/EXAMPLES.md` |
 | Must-not-lose event dispatch (outbox vs after-response) | `src/platform/jobs/Outbox.hpp` (doc comment is the decision guide; gotcha 20 above has the worked example) |
-| Money / ledger / payment-provider reference | `src/modules/billing/data/Wallet.hpp` (billing module: append-only ledger, idempotent capture/refund/spend — spend is reference-keyed via migration 009's partial unique index, no HTTP endpoint (charging is fork domain), integer-only money; best-effort emails in `src/modules/billing/emails/BillingEmails.hpp`) |
 | Layer rules and API versioning | [Layers](#layers), [API versioning](#api-versioning) |

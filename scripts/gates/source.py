@@ -72,7 +72,7 @@ def openapi_drift(root):
 
 
 # Routes that stay up while their module is off.
-ALWAYS_ON = {"/sitemap.xml"}
+ALWAYS_ON = set()
 
 
 def _switched_routes(root):

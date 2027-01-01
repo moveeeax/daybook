@@ -215,50 +215,11 @@ For URL components: `REDIS_HOST`, `REDIS_PORT`.
 | `OUTBOX_DRAIN_INTERVAL_SEC` | `outbox.drain_interval_sec` | int | `0` | Transactional outbox (`src/platform/jobs/Outbox.hpp`): how often the API pod relays `outbox` table rows to the job queue. `0` (default) disables draining — the pattern is opt-in; rows written via `Outbox::enqueue` sit in Postgres until a deploy enables this. Needs `jobs.enabled=true`. |
 | `DB_REPLICA_LAG_METRIC_REFRESH_SEC` | `database.replica_lag_metric_refresh_sec` | int | `15` | Refresh interval for the `db_replica_lag_seconds` gauge. Only registered when read replicas are configured (primary has no replay timestamp). |
 
-## Content
+## Notes
 
 | Env | JSON key | Type | Default | Notes |
 |---|---|---|---|---|
-| `CONTENT_ENABLED` | `content.enabled` | bool | `false` | Master switch for the posts/uploads/sitemap module (`PostsController`, `ContentPagesController`, `UploadController`) — same on/off pattern as `JOBS_ENABLED`. Routes are always registered; handlers 404 while off (`/sitemap.xml` degrades to a root-only sitemap instead — see the content module design doc). |
 | `NOTES_ENABLED` | `notes.enabled` | bool | `false` | Master switch for the notes module (private Markdown notes under `/api/v1/notes`). Switched-off routes answer 404 |
-
-The module's public paths (`/posts/*`, `/sitemap.xml`, `/api/v1/public/posts`,
-`/api/v1/public/posts/*`, `/uploads/*`) come from its `Module.cpp`. A
-deployment that sets `API_PUBLIC_PATHS` replaces the whole default set and must
-list them itself, or anonymous readers get 401. Leave it unset and add routes
-with `API_PUBLIC_PATHS_EXTRA`; the shipped `config/config.production.json` does
-not set it.
-
-## Billing module
-
-| Env | JSON key | Type | Default | Notes |
-|---|---|---|---|---|
-| `BILLING_ENABLED` | `billing.enabled` | bool | `false` | Master switch for the billing module (`Core::billing_enabled()`) — same on/off pattern as `JOBS_ENABLED`; routes stay registered, handlers 404 while off. `Billing::initialize()` (called from `Core::initialize()`) throws at boot if this is `true` and `client_id`/`client_secret`/`webhook_id` are empty. |
-| — | `billing.provider` | string | `paypal` | Only provider supported today |
-| `BILLING_CURRENCY` | `billing.currency` | string | `USD` | ISO 4217; must be a 2-decimal currency (the cents parser rejects others) |
-| `BILLING_CREDITS_PER_UNIT` | `billing.credits_per_unit` | int | `100` | Credits minted per currency unit (100 cents) captured. Config default only — the live value is the `billing_settings` row (migration 008), editable at runtime by the admin API |
-| `BILLING_MIN_AMOUNT_CENTS` | `billing.min_amount_cents` | int | `100` | Custom top-up lower bound; live value in `billing_settings` |
-| `BILLING_MAX_AMOUNT_CENTS` | `billing.max_amount_cents` | int | `100000` | Custom top-up upper bound; live value in `billing_settings` |
-| `PAYPAL_ENV` | `billing.paypal.environment` | enum | `sandbox` | `sandbox` \| `live`; unknown values fail safe to sandbox |
-| `PAYPAL_CLIENT_ID` | `billing.paypal.client_id` | string | — | Public; not a credential |
-| `PAYPAL_CLIENT_SECRET` | `billing.paypal.client_secret` | string | — | Never logged; the only true secret in this block — sourced from the chart Secret, never a plaintext value in tracked files |
-| `PAYPAL_WEBHOOK_ID` | `billing.paypal.webhook_id` | string | — | Identifies which PayPal webhook subscription to verify signatures against — an identifier, not a credential, but required when billing is enabled (an unset value 5xxs every webhook delivery forever) |
-| `PAYPAL_RETURN_URL` | `billing.paypal.return_url` | string | — | Where PayPal redirects on approved checkout |
-| `PAYPAL_CANCEL_URL` | `billing.paypal.cancel_url` | string | — | Where PayPal redirects on cancelled checkout |
-
-The webhook path (`/api/v1/billing/paypal/webhook`) is auth-public in the
-shipped defaults (PayPal's own servers call it directly, not an
-authenticated user). A deployment that overrides `api.public_paths` must
-re-expose it through the ADDITIVE `api.public_paths_extra` /
-`API_PUBLIC_PATHS_EXTRA` — never by re-listing the full override (see the
-warning above).
-
-Billing's transactional emails (top-up receipt, refund/reversal notice,
-failed-payment notice, and the admin adjust `notify` flag's adjustment
-notice) have no config keys of their own: they ride the generic
-`email.send` job type and the Mail settings below (`mail.enabled`,
-`mail.via_jobs`, SMTP block). Delivery is best-effort by contract — a mail
-outage can never affect the money path.
 
 ## Mail (SMTP)
 

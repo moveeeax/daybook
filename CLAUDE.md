@@ -145,8 +145,7 @@ parser TUs std-only, see docs/TESTING.md "Fuzzing").
   second-or-later write counted from zero; root cause never found — forensics
   in the site fork's commit b676430). Pattern instead: `INSERT ... ON CONFLICT
   DO NOTHING` → `SELECT ... FOR UPDATE` → compute the new value in C++ →
-  plain `UPDATE` — canonical in-repo example: the wallet ledger in
-  `src/modules/billing/data/Wallet.hpp`.
+  plain `UPDATE`.
 - Don't use inja's default `{#`/`#}` comment markers in templates that carry
   TeX-like content — a `#1`-style macro parameter (`{#1}`) opens an inja
   comment that never closes and the whole render dies with a parser error at
