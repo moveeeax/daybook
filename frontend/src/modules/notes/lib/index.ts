@@ -2,7 +2,6 @@ import { formatDay, todayLocal } from '@/platform/lib/dates';
 
 export type * from './types';
 export * from './draft';
-export * from './markdown';
 
 /** "otel, tracing , otel" → ["otel", "tracing"]: trimmed, no empties, no repeats. */
 export function tagsFrom(text: string): string[] {
