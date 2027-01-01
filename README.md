@@ -1,10 +1,10 @@
-# Life OS
+# Daybook
 
-Source of [life-os.tarassov.me](https://life-os.tarassov.me), built on
+Source of [daybook.tarassov.me](https://daybook.tarassov.me), built on
 [cpp-rapid-rest-template](https://github.com/moveeeax/cpp-rapid-rest-template).
-No Life OS features are here yet; the rest of this file describes the base.
+No features of its own are here yet; the rest of this file describes the base.
 
-[![CI](https://github.com/moveeeax/life-os/actions/workflows/ci.yml/badge.svg)](https://github.com/moveeeax/life-os/actions/workflows/ci.yml)
+[![CI](https://github.com/moveeeax/daybook/actions/workflows/ci.yml/badge.svg)](https://github.com/moveeeax/daybook/actions/workflows/ci.yml)
 
 ## Template updates
 
@@ -189,8 +189,8 @@ dependency layer (falls back to the upstream template cache) so the first build
 is minutes, not ~30.
 
 ```bash
-git clone https://github.com/moveeeax/life-os.git
-cd life-os
+git clone https://github.com/moveeeax/daybook.git
+cd daybook
 
 make doctor        # verify Docker + VM memory before the first (cold) build
 make warm-cache    # optional: prime the vcpkg dependency layer (~30 min -> ~3)

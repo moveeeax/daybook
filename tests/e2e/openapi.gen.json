@@ -1,8 +1,8 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "Life OS API",
-  "description": "Infrastructure endpoints for the Life OS API: health probes\nand a background-job API. Authentication is opt-in (auth.mode=jwt|bearer|none).\nRate-limiting and idempotency are driven by headers.\n",
+  "title": "Daybook API",
+  "description": "Infrastructure endpoints for the Daybook API: health probes\nand a background-job API. Authentication is opt-in (auth.mode=jwt|bearer|none).\nRate-limiting and idempotency are driven by headers.\n",
   "version": "1.0.0",
   "contact": {
    "name": "Platform team"
@@ -4433,6 +4433,6 @@
   "by": "scripts/gates openapi-json",
   "source": "docs/openapi.yaml",
   "source_bytes": 77955,
-  "source_fnv1a64": "4479c3b7adb25f8e"
+  "source_fnv1a64": "236e74578ee12a26"
  }
 }

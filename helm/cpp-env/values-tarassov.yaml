@@ -1,22 +1,18 @@
 # ═══════════════════════════════════════════════════════════════
-# life-os.tarassov.me on the shared infra of the tarassov.me cluster (arm64).
+# daybook.tarassov.me on the shared infra of the tarassov.me cluster (arm64).
 #
-#   Postgres  CNPG cluster `postgresql` in ns `db`: own role `life-os-v2`,
-#             own database `life_os_v2`
+#   Postgres  CNPG cluster `postgresql` in ns `db`: own role `daybook`,
+#             own database `daybook`
 #   Redis     the Sentinel Redis in ns `redis`, own logical DB 5
 #   Mail      Mailpit in this namespace, not published
 #             (kubectl port-forward svc/mailpit 8025)
-#
-# The previous Life OS (life-os-cpp) still serves this host from namespace
-# `life-os` with database `life_os` and Redis DB 3. This file shares none of
-# them. Remove that ingress before installing this one.
 #
 # The frontend is the only public entry point and proxies /api to the API.
 # Secrets are not here; pass them at install:
 #
 #   helm dependency build helm/cpp-env
-#   helm upgrade --install life-os helm/cpp-env \
-#     -n life-os-v2 --create-namespace \
+#   helm upgrade --install daybook helm/cpp-env \
+#     -n daybook --create-namespace \
 #     -f helm/cpp-env/values-tarassov.yaml \
 #     --set cpp-api.externalDatabase.password="$DB_PASS" \
 #     --set cpp-worker.externalDatabase.password="$DB_PASS" \
@@ -49,8 +45,8 @@ mailpit:
 cpp-api:
   externalDatabase:
     host: postgresql-rw.db.svc.cluster.local
-    name: life_os_v2
-    user: life-os-v2
+    name: daybook
+    user: daybook
     replicaHost: postgresql-ro.db.svc.cluster.local
   externalRedis:
     url: "tcp://redis-redis-ha.redis.svc.cluster.local:6379"
@@ -61,8 +57,8 @@ cpp-api:
   externalKafka:
     enabled: false
   app:
-    baseUrl: "https://life-os.tarassov.me"
-    name: "Life OS"
+    baseUrl: "https://daybook.tarassov.me"
+    name: "Daybook"
   # Registration is open to the internet. Two proxies are in front: the
   # ingress and the frontend nginx.
   rateLimit:
@@ -75,8 +71,8 @@ cpp-api:
 cpp-worker:
   externalDatabase:
     host: postgresql-rw.db.svc.cluster.local
-    name: life_os_v2
-    user: life-os-v2
+    name: daybook
+    user: daybook
     replicaHost: postgresql-ro.db.svc.cluster.local
   externalRedis:
     url: "tcp://redis-redis-ha.redis.svc.cluster.local:6379"
@@ -85,8 +81,8 @@ cpp-worker:
     sentinelNodes: "redis-redis-ha-announce-0.redis.svc.cluster.local:26379,redis-redis-ha-announce-1.redis.svc.cluster.local:26379,redis-redis-ha-announce-2.redis.svc.cluster.local:26379"
     db: 5
   app:
-    baseUrl: "https://life-os.tarassov.me"
-    name: "Life OS"
+    baseUrl: "https://daybook.tarassov.me"
+    name: "Daybook"
   tracing:
     enabled: false
 
@@ -99,11 +95,11 @@ cpp-frontend:
     certManager:
       clusterIssuer: letsencrypt-prod
     hosts:
-      - host: life-os.tarassov.me
+      - host: daybook.tarassov.me
         paths:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: life-os-tls
+      - secretName: daybook-tls
         hosts:
-          - life-os.tarassov.me
+          - daybook.tarassov.me
