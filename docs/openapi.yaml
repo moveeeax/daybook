@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: C++ REST API Template
+  title: Life OS API
   description: |
-    Infrastructure endpoints for the C++ REST API template: health probes
+    Infrastructure endpoints for the Life OS API: health probes
     and a background-job API. Authentication is opt-in (auth.mode=jwt|bearer|none).
     Rate-limiting and idempotency are driven by headers.
   version: 1.0.0

@@ -1,8 +1,8 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "C++ REST API Template",
-  "description": "Infrastructure endpoints for the C++ REST API template: health probes\nand a background-job API. Authentication is opt-in (auth.mode=jwt|bearer|none).\nRate-limiting and idempotency are driven by headers.\n",
+  "title": "Life OS API",
+  "description": "Infrastructure endpoints for the Life OS API: health probes\nand a background-job API. Authentication is opt-in (auth.mode=jwt|bearer|none).\nRate-limiting and idempotency are driven by headers.\n",
   "version": "1.0.0",
   "contact": {
    "name": "Platform team"
@@ -4432,7 +4432,7 @@
  "x-generated": {
   "by": "scripts/gates openapi-json",
   "source": "docs/openapi.yaml",
-  "source_bytes": 77975,
-  "source_fnv1a64": "0cb7d3d1726634aa"
+  "source_bytes": 77955,
+  "source_fnv1a64": "4479c3b7adb25f8e"
  }
 }

@@ -1,23 +1,19 @@
 # CODEOWNERS — auto-assigned reviewers per path.
 # Syntax: https://docs.github.com/en/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners
 #
-# Replace @OWNER with your handle or team (e.g. @me, @my-org/maintainers).
-# A template ships ONE placeholder owner on purpose: branch protection that
-# requires code-owner review blocks every PR if a listed owner/team doesn't
-# exist in your org. Add specialised teams (security, devops, product) once they do.
 
 # Default owners (catch-all).
-*                               @OWNER
+*                               @moveeeax
 
 # Security-sensitive areas — point at a security team once you have one.
-src/platform/security/          @OWNER
-src/app/Api.hpp                 @OWNER
+src/platform/security/          @moveeeax
+src/app/Api.hpp                 @moveeeax
 
 # Infrastructure.
-docker/                         @OWNER
-helm/                           @OWNER
-.gitlab-ci.yml                  @OWNER
-.github/                        @OWNER
+docker/                         @moveeeax
+helm/                           @moveeeax
+.gitlab-ci.yml                  @moveeeax
+.github/                        @moveeeax
 
 # Docs / API contract.
-docs/openapi.yaml               @OWNER
+docs/openapi.yaml               @moveeeax
