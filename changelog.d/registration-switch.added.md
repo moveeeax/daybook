@@ -1,0 +1,1 @@
+`auth.registration_enabled` (`AUTH_REGISTRATION_ENABLED`) closes sign-up: the API answers 403 and the SPA hides the page. It is off on daybook.tarassov.me. Traces from daybook.tarassov.me go to Tempo.

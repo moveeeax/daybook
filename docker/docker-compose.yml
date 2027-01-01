@@ -19,6 +19,7 @@ x-data-env: &data-env
 # too: account_email jobs issue confirmation/reset tokens.
 x-auth-env: &auth-env
   AUTH_MODE: ${AUTH_MODE:-none}
+  AUTH_REGISTRATION_ENABLED: ${AUTH_REGISTRATION_ENABLED:-true}
   JWT_SECRET: ${JWT_SECRET:-}
   JWT_ISSUER: ${JWT_ISSUER:-}
   JWT_AUDIENCE: ${JWT_AUDIENCE:-}

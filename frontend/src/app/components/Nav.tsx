@@ -9,11 +9,12 @@ import { useMe } from '@/core/users/hooks/useMe';
 import { cn } from '@/platform/lib/utils';
 import { userCan } from '@/core/users/lib/permissions';
 import { useAppRoutes, guardPermission, type RouteEntry } from '@/app/routes/manifest';
-import { useModules } from '@/platform/lib/module';
+import { useModules, useRegistrationOpen } from '@/platform/lib/module';
 
 export function Nav() {
   const routes = useAppRoutes();
   const modules = useModules();
+  const registrationOpen = useRegistrationOpen();
   const me = useMe();
   const user = me.data ?? null;
   const logout = useLogout();
@@ -130,9 +131,11 @@ export function Nav() {
                 <Button size="sm" variant="ghost" asChild>
                   <Link to="/login">Log in</Link>
                 </Button>
-                <Button size="sm" asChild>
-                  <Link to="/register">Register</Link>
-                </Button>
+                {registrationOpen && (
+                  <Button size="sm" asChild>
+                    <Link to="/register">Register</Link>
+                  </Button>
+                )}
               </>
             )}
           </div>
@@ -213,11 +216,13 @@ export function Nav() {
                     Log in
                   </Link>
                 </Button>
-                <Button asChild>
-                  <Link to="/register" onClick={() => setMenuOpen(false)}>
-                    Register
-                  </Link>
-                </Button>
+                {registrationOpen && (
+                  <Button asChild>
+                    <Link to="/register" onClick={() => setMenuOpen(false)}>
+                      Register
+                    </Link>
+                  </Button>
+                )}
               </div>
             )}
           </div>

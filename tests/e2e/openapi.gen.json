@@ -1322,7 +1322,7 @@
   "/api/v1/features": {
    "get": {
     "summary": "Modules that are switched off",
-    "description": "Public. A client hides the pages of the modules named here.",
+    "description": "Public. A client hides the pages of the names listed here; `registration` means sign-up is closed.",
     "tags": [
      "health"
     ],
@@ -1460,6 +1460,16 @@
      },
      "400": {
       "description": "Validation failed"
+     },
+     "403": {
+      "description": "Registration is closed on this deployment",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      },
      "409": {
       "description": "Email already registered"
@@ -4432,7 +4442,7 @@
  "x-generated": {
   "by": "scripts/gates openapi-json",
   "source": "docs/openapi.yaml",
-  "source_bytes": 77955,
-  "source_fnv1a64": "236e74578ee12a26"
+  "source_bytes": 78184,
+  "source_fnv1a64": "d86b3b19c21dae8a"
  }
 }

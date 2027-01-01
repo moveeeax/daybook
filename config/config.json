@@ -147,6 +147,7 @@
   },
   "auth": {
     "mode": "${AUTH_MODE:-none}",
+    "registration_enabled": "${AUTH_REGISTRATION_ENABLED:-true}",
     "bearer_token": "${AUTH_BEARER_TOKEN:-}",
     "cookies": {
       "enabled": false,

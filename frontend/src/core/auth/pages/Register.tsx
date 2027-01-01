@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import type { z } from 'zod';
 
 import { Button } from '@/platform/components/ui/button';
@@ -15,6 +15,7 @@ import {
 import { useToast } from '@/platform/components/ui/toaster';
 import { useRegister } from '@/core/auth/hooks/useAuthMutations';
 import { apiErrorMessage } from '@/platform/lib/api/client';
+import { useRegistrationOpen } from '@/platform/lib/module';
 import { registerSchema } from '@/core/users/lib/schemas/auth';
 
 type FormValues = z.infer<typeof registerSchema>;
@@ -23,6 +24,7 @@ export function RegisterPage() {
   const toast = useToast();
   const reg = useRegister();
   const navigate = useNavigate();
+  const registrationOpen = useRegistrationOpen();
   const {
     register,
     handleSubmit,
@@ -45,6 +47,10 @@ export function RegisterPage() {
       toast.error(apiErrorMessage(e));
     }
   });
+
+  if (!registrationOpen) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
     <div className="container mx-auto max-w-md py-8">

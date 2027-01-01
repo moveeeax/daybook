@@ -609,7 +609,7 @@ paths:
   /api/v1/features:
     get:
       summary: Modules that are switched off
-      description: Public. A client hides the pages of the modules named here.
+      description: Public. A client hides the pages of the names listed here; `registration` means sign-up is closed.
       tags: [health]
       security: []
       responses:
@@ -673,6 +673,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/RegisterResponse' }
         '400': { description: Validation failed }
+        '403':
+          description: Registration is closed on this deployment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '409': { description: Email already registered }
         '422':
           description: Idempotency-Key conflict — same key, different body (idempotency middleware)

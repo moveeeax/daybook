@@ -45,6 +45,7 @@ Set `CONFIG_FILE` to point at a different JSON file (e.g.
 | Env | JSON key | Type | Default | Notes |
 |---|---|---|---|---|
 | `AUTH_MODE` | `auth.mode` | enum | `none` | `none` \| `bearer` \| `jwt` |
+| `AUTH_REGISTRATION_ENABLED` | `auth.registration_enabled` | bool | `true` | `false` answers 403 to `POST /api/v1/auth/register` and hides sign-up in the SPA. Admin invitations keep working |
 | `AUTH_BEARER_TOKEN` | `auth.bearer_token` | string | — | Required when `mode=bearer` |
 | `JWT_SECRET` | `auth.jwt.secret` | string | — | Required when `mode=jwt` |
 | `JWT_ISSUER` | `auth.jwt.issuer` | string | — | Checked if non-empty |
