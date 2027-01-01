@@ -342,6 +342,7 @@ server:
 auth:
   mode: jwt            # none | bearer | jwt — default jwt so a bare subchart install never ships a public API; an empty jwtSecret then fail-closes at boot
   jwtSecret: ""        # HS256 signing key — set via --set auth.jwtSecret=...
+  registrationEnabled: true  # false closes sign-up; admin invitations keep working
   jwtIssuer: ""
   jwtAudience: ""
   cookies:

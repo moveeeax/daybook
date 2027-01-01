@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { enabledModules } from './enabledModules';
 import { api } from '@/platform/lib/api/client';
-import { ModulesContext, type FrontModule } from '@/platform/lib/module';
+import { ModulesContext, RegistrationContext, type FrontModule } from '@/platform/lib/module';
 
 /**
  * Provides the modules the API has switched on. Nothing renders until the
@@ -29,5 +29,10 @@ export function ModulesProvider({
     return <div className="container mx-auto py-8 text-muted-foreground">Loading…</div>;
   }
   const enabled = enabledModules(modules, features.data?.data.disabled);
-  return <ModulesContext.Provider value={enabled}>{children}</ModulesContext.Provider>;
+  const registrationOpen = !features.data?.data.disabled.includes('registration');
+  return (
+    <RegistrationContext.Provider value={registrationOpen}>
+      <ModulesContext.Provider value={enabled}>{children}</ModulesContext.Provider>
+    </RegistrationContext.Provider>
+  );
 }

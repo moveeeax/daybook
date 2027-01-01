@@ -11,6 +11,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "core/auth/Module.hpp"
 #include "core/auth/api/AuthRequests.hpp"
 #include "core/users/emails/AccountEmails.hpp"
 #include "platform/cache/Cache.hpp"
@@ -39,6 +40,10 @@ std::string refresh_token_of(const HttpRequestPtr& req) {
 }  // namespace
 
 void AuthController::registerUser(const HttpRequestPtr& req, std::function<void(const HttpResponsePtr&)>&& callback) {
+    if (!Features::registration_open()) {
+        callback(ErrorResponse::forbidden("registration_disabled", "Registration is closed"));
+        return;
+    }
     json body;
     if (!Validation::parse_body(req, body, callback))
         return;

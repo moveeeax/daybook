@@ -16,10 +16,12 @@ import { useToast } from '@/platform/components/ui/toaster';
 import { useLogin } from '@/core/auth/hooks/useAuthMutations';
 import { apiErrorMessage } from '@/platform/lib/api/client';
 import { loginSchema } from '@/core/users/lib/schemas/auth';
+import { useRegistrationOpen } from '@/platform/lib/module';
 
 type FormValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
+  const registrationOpen = useRegistrationOpen();
   const navigate = useNavigate();
   const location = useLocation();
   const next = (location.state as { from?: string } | null)?.from ?? '/';
@@ -73,9 +75,11 @@ export function LoginPage() {
               <Link to="/account/reset-password" className="hover:underline">
                 Forgot password?
               </Link>
-              <Link to="/register" className="hover:underline">
-                Create account
-              </Link>
+              {registrationOpen && (
+                <Link to="/register" className="hover:underline">
+                  Create account
+                </Link>
+              )}
             </div>
           </form>
         </CardContent>

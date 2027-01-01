@@ -35,6 +35,13 @@ export interface FrontModule {
 
 export const ModulesContext = createContext<FrontModule[]>([]);
 
+/** False when the API has closed sign-up. */
+export const RegistrationContext = createContext(true);
+
+export function useRegistrationOpen(): boolean {
+  return useContext(RegistrationContext);
+}
+
 export function useModules(): FrontModule[] {
   return useContext(ModulesContext);
 }

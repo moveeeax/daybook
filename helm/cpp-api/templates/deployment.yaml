@@ -288,6 +288,8 @@ spec:
               value: {{ .Values.app.env | default "production" | quote }}
             - name: AUTH_MODE
               value: {{ .Values.auth.mode | quote }}
+            - name: AUTH_REGISTRATION_ENABLED
+              value: {{ .Values.auth.registrationEnabled | quote }}
             {{- if .Values.auth.jwtSecret }}
             - name: JWT_SECRET
               valueFrom:

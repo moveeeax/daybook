@@ -63,8 +63,10 @@ cpp-api:
   app:
     baseUrl: "https://daybook.tarassov.me"
     name: "Daybook"
-  # Registration is open to the internet. Two proxies are in front: the
-  # ingress and the frontend nginx.
+  # Nobody signs up: accounts come from --create-admin and admin invitations.
+  auth:
+    registrationEnabled: false
+  # Two proxies are in front: the ingress and the frontend nginx.
   rateLimit:
     enabled: true
     trustProxy: true
@@ -79,7 +81,8 @@ cpp-api:
     fromName: Daybook
     subjectPrefix: "[Daybook] "
   tracing:
-    enabled: false
+    enabled: true
+    otlpEndpoint: "http://tempo.monitoring.svc.cluster.local:4318/v1/traces"
 
 cpp-worker:
   externalDatabase:
@@ -106,7 +109,8 @@ cpp-worker:
     fromName: Daybook
     subjectPrefix: "[Daybook] "
   tracing:
-    enabled: false
+    enabled: true
+    otlpEndpoint: "http://tempo.monitoring.svc.cluster.local:4318/v1/traces"
 
 cpp-frontend:
   ingress:

@@ -285,6 +285,21 @@ TEST(HttpE2E, LogoutRevokesRefreshToken) {
     expect_matches_schema(denied, "POST", "/api/v1/auth/refresh");
 }
 
+TEST(HttpE2E, ClosedRegistrationAnswers403AndIsListed) {
+    REQUIRE_E2E_ENV();
+    setenv("AUTH_REGISTRATION_ENABLED", "false", 1);
+    auto refused =
+        send(json_post("/api/v1/auth/register", {{"email", "e2e-closed@example.com"}, {"password", "password-e2e-1"}}));
+    auto features = HttpRequest::newHttpRequest();
+    features->setPath("/api/v1/features");
+    auto listed = send(features);
+    unsetenv("AUTH_REGISTRATION_ENABLED");
+
+    ASSERT_EQ(refused->statusCode(), k403Forbidden) << refused->getBody();
+    expect_matches_schema(refused, "POST", "/api/v1/auth/register");
+    EXPECT_NE(std::string(listed->getBody()).find("\"registration\""), std::string::npos) << listed->getBody();
+}
+
 TEST(HttpE2E, IdempotencyKeyReplaysResponse) {
     REQUIRE_E2E_ENV();
     const json body = {{"email", "e2e-idem@example.com"}, {"password", "password-e2e-1"}};

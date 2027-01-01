@@ -57,7 +57,7 @@ export interface paths {
         };
         /**
          * Modules that are switched off
-         * @description Public. A client hides the pages of the modules named here.
+         * @description Public. A client hides the pages of the names listed here; `registration` means sign-up is closed.
          */
         get: {
             parameters: {
@@ -257,6 +257,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Registration is closed on this deployment */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
                 /** @description Email already registered */
                 409: {
