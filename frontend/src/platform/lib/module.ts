@@ -19,6 +19,8 @@ export interface RouteEntry {
   navIcon?: Icon;
   /** Extra permission bit a non-admin route must carry (rare). */
   requirePermission?: number;
+  /** 'shell' renders a confirmed user's page in the glass shell, not the classic layout. */
+  layout?: 'shell';
 }
 
 export interface FrontModule {

@@ -204,6 +204,9 @@
   "content": {
     "enabled": "${CONTENT_ENABLED:-false}"
   },
+  "notes": {
+    "enabled": "${NOTES_ENABLED:-false}"
+  },
   "billing": {
     "enabled": "${BILLING_ENABLED:-false}",
     "provider": "paypal",

@@ -4,6 +4,282 @@
  */
 
 export interface paths {
+    "/api/v1/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's notes, newest first, with the topics and tags in use */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Over the title, the summary and the body */
+                    q?: string;
+                    topic?: string;
+                    tag?: string;
+                    project?: string;
+                    /** @description The first day of the note's date, inclusive; a note without a date is left out when from or to is given */
+                    from?: string;
+                    /** @description The last day of the note's date, inclusive; not before from */
+                    to?: string;
+                    /** @description Only the notes about this deal of the practice */
+                    deal?: string;
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The notes without their bodies, and the facets over all the caller's notes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Note"][];
+                            total: number;
+                            topics: components["schemas"]["NoteFacet"][];
+                            tags: components["schemas"]["NoteFacet"][];
+                        };
+                    };
+                };
+                /** @description Bad query (invalid_query): project or deal_id not an id, from or to not a calendar day, or to before from */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Notes module disabled */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a note */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NoteInput"];
+                };
+            };
+            responses: {
+                /** @description The note */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Note"];
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Notes module disabled */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Another note of the caller has this slug (slug_taken) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** One note with its body */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The note */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Note"];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Notes module disabled, or not the caller's note */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a note */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Notes module disabled, or not the caller's note */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a note (the fields given) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["NoteInput"];
+                };
+            };
+            responses: {
+                /** @description The note */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Note"];
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Notes module disabled, or not the caller's note */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Another note of the caller has this slug (slug_taken) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/": {
         parameters: {
             query?: never;
@@ -3474,6 +3750,85 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description A private Markdown note with the fields of a tarassov.me blog post (slug, title, summary, body, status, topic, tags, published_at); the list leaves the body out */
+        Note: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            summary: string;
+            /** @description Markdown; in the answer of one note only */
+            body?: string;
+            /**
+             * @description private for now
+             * @enum {string}
+             */
+            status: "private" | "published";
+            topic: string;
+            tags: string[];
+            /**
+             * Format: date
+             * @description The day the note is about; the list sorts by it, else by the UTC day the note was made
+             */
+            date: string | null;
+            /** Format: uuid */
+            project_id: string | null;
+            /** Format: uuid */
+            task_id: string | null;
+            project_title: string | null;
+            /** @enum {string|null} */
+            project_kind: "project" | "course" | null;
+            /**
+             * Format: uuid
+             * @description The deal of the practice the note is about
+             */
+            deal_id: string | null;
+            /** @description Null until an interface between modules exists */
+            deal_title: string | null;
+            /** Format: date-time */
+            published_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        NoteInput: {
+            /** @description Required on create */
+            title?: string;
+            /** @description Made from the title when not given */
+            slug?: string;
+            summary?: string;
+            body?: string;
+            topic?: string;
+            tags?: string[];
+            /** @enum {string} */
+            status?: "private";
+            /**
+             * Format: uuid
+             * @description A project or course of the caller
+             */
+            project_id?: string | null;
+            /**
+             * Format: uuid
+             * @description A task of the caller
+             */
+            task_id?: string | null;
+            /**
+             * Format: date
+             * @description The day the note is about; null clears it
+             */
+            date?: string | null;
+            /**
+             * Format: uuid
+             * @description A deal id, stored as sent; null unlinks
+             */
+            deal_id?: string | null;
+        };
+        NoteFacet: {
+            topic?: string;
+            tag?: string;
+            count: number;
+        };
         FeaturesResponse: {
             data: {
                 disabled: string[];

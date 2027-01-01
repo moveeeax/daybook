@@ -1,0 +1,51 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { useDeleteEntity, useSaveEntity } from '@/platform/hooks/crud';
+import { api } from '@/platform/lib/api/client';
+import { noteKeys } from '@/modules/notes/lib/queryKeys';
+import type { Note, NoteFacet, NoteInput } from '@/modules/notes/lib';
+
+const BASE = '/api/v1/notes';
+
+/** A note write changes every list and the note itself. */
+const WRITES = [noteKeys.all()] as const;
+
+export interface NoteFilter {
+  q?: string;
+  topic?: string;
+  tag?: string;
+}
+
+export interface NoteList {
+  data: Note[];
+  total: number;
+  topics: NoteFacet[];
+  tags: NoteFacet[];
+}
+
+export function useNoteList(filter: NoteFilter) {
+  const query: Record<string, string | number> = { limit: 200 };
+  for (const [k, v] of Object.entries(filter)) if (v) query[k] = v;
+  return useQuery({
+    queryKey: noteKeys.list(JSON.stringify(query)),
+    queryFn: async ({ signal }) => await api.getJson<NoteList>(BASE, { query, signal }),
+  });
+}
+
+export function useNote(id: string) {
+  return useQuery({
+    queryKey: noteKeys.one(id),
+    queryFn: async ({ signal }) => {
+      const note = (await api.getJson<{ data: Note }>(`${BASE}/${id}`, { signal })).data;
+      return note;
+    },
+  });
+}
+
+export function useSaveNote(id: string | null, onSuccess?: (n: Note) => void) {
+  return useSaveEntity<NoteInput, Note>(BASE, id, { invalidate: WRITES, onSuccess });
+}
+
+export function useDeleteNote(onSuccess?: () => void) {
+  return useDeleteEntity(BASE, { invalidate: WRITES, onSuccess });
+}

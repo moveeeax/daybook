@@ -49,7 +49,8 @@ export function Nav() {
   // declares a navLabel, filtered by what this user is allowed to see.
   // One source of truth for routes and nav kills the route↔nav drift.
   const navLinks: RouteEntry[] = routes.filter(
-    (r) => r.navLabel && userCan(user, guardPermission(r)),
+    (r) =>
+      r.navLabel && (r.layout !== 'shell' || user?.confirmed) && userCan(user, guardPermission(r)),
   );
 
   // A route is active when the current path matches exactly, or is a child of
