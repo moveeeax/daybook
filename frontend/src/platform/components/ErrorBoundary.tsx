@@ -20,7 +20,8 @@ interface State {
  * Must be a class component — React only exposes the error lifecycle
  * (getDerivedStateFromError / componentDidCatch) to classes. It wraps
  * <App/> inside the providers so the fallback can still use the design
- * system, but outside the router so a routing throw is caught too.
+ * system. main.tsx puts one around the providers and one inside the router's
+ * route, where the router would otherwise catch a render error first.
  */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
