@@ -6,9 +6,9 @@ import { useDeleteNote, useNote, useSaveNote } from '@/modules/notes/hooks/useNo
 import { draftOf, isDirty, mergeSaved, tagsFrom, type Draft, type Note } from '@/modules/notes/lib';
 
 import { LoadError, NotesFrame, Placeholder } from './frame';
-import { NoteView } from './NoteView';
+import { MarkdownEditor } from './MarkdownEditor';
 
-/** One note: the fields of a blog post, the Markdown source and its preview side by side. */
+/** One note: the fields of a blog post and one field for its Markdown. */
 export function NoteEditorPage() {
   const { id = '' } = useParams();
   const note = useNote(id);
@@ -36,7 +36,6 @@ export function NoteEditorPage() {
 function Editor({ note }: { note: Note }) {
   const navigate = useNavigate();
   const [d, setD] = useState<Draft>(() => draftOf(note));
-  const [mode, setMode] = useState<'write' | 'preview'>('write');
   const [confirm, setConfirm] = useState(false);
   // The last version the server confirmed: what "unsaved" compares against.
   const [base, setBase] = useState<Draft>(() => draftOf(note));
@@ -90,24 +89,6 @@ function Editor({ note }: { note: Note }) {
       sub={dirty ? 'Private · unsaved' : 'Private'}
       tools={
         <>
-          <div className="k-seg n-mode" role="group" aria-label="Editor">
-            <button
-              type="button"
-              aria-pressed={mode === 'write'}
-              className={mode === 'write' ? 'k-seg-on' : undefined}
-              onClick={() => setMode('write')}
-            >
-              Write
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === 'preview'}
-              className={mode === 'preview' ? 'k-seg-on' : undefined}
-              onClick={() => setMode('preview')}
-            >
-              Preview
-            </button>
-          </div>
           <span className="k-grow" />
           <button type="button" className="k-btn k-danger" onClick={() => setConfirm(true)}>
             Delete
@@ -168,21 +149,7 @@ function Editor({ note }: { note: Note }) {
           {save.error}
         </p>
       )}
-      <div className={`n-editor n-show-${mode}`}>
-        <textarea
-          className="n-source"
-          aria-label="Markdown"
-          value={d.body}
-          onChange={set('body')}
-          spellCheck
-          placeholder={
-            '# Heading\n\nWrite in Markdown: **bold**, *italic*, `code`, lists, > quotes, ``` code blocks.'
-          }
-        />
-        <div className="n-preview" aria-label="Preview">
-          <NoteView body={d.body} />
-        </div>
-      </div>
+      <MarkdownEditor value={d.body} onChange={(body) => setD((cur) => ({ ...cur, body }))} />
       {confirm && (
         <ConfirmDialog
           title={`Delete “${note.title}”?`}

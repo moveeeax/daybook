@@ -56,11 +56,10 @@ the value here is the integration glue, and that glue assumes containers.
 - Four roots: `platform` (technical code), `core` (users, auth, account, admin),
   `modules` (optional features) and `app` (composition). A gate enforces which
   may include which.
-- Three modules ship, all off by default: `notes` (private Markdown notes;
-  `NOTES_ENABLED`), `content` (posts, uploads, sitemap; `CONTENT_ENABLED`) and
-  `billing` (wallet, PayPal top-ups; `BILLING_ENABLED`).
-  A switched-off module answers 404 and the SPA hides its pages. A module you do
-  not need is removed with `python3 scripts/gates remove-module <name>`.
+- One module ships, off by default: `notes` (private Markdown notes;
+  `NOTES_ENABLED`). A switched-off module answers 404 and the SPA hides its
+  pages. A module you do not need is removed with
+  `python3 scripts/gates remove-module <name>`.
 
 **HTTP layer**
 - Drogon async HTTP server, multi-threaded event loops.
@@ -161,11 +160,6 @@ the value here is the integration glue, and that glue assumes containers.
   / Profile / Change Password / Change Email / Reset Password / Admin
   Dashboard / Users / User detail / Invite / Roles (CRUD), plus admin
   Jobs (paginated list + DLQ requeue) and Audit-log browsers beyond flask-base.
-- Billing UI when the module is on: user wallet page (packages,
-  custom top-up, ledger history) + PayPal return/cancel pages, and admin
-  billing (packages CRUD, rate/bounds settings, payments list, manual
-  wallet adjustments). No charting dependency — the metrics dashboard is a
-  documented extension point over `GET /api/v1/admin/billing/metrics`.
 - HttpOnly-cookie auth, no JWT in localStorage. Same-origin via Vite
   proxy in dev and nginx in prod — no CORS gymnastics.
 - Lives in `frontend/` (monorepo); builds to its own image, deploys
@@ -450,8 +444,7 @@ src/                 four roots, rules in docs/CONVENTIONS.md
     users/             User, Role, their repositories, account e-mails
     auth/ account/ admin/
   modules/           optional features, one folder each
-    content/           posts, uploads, sitemap (the worked example)
-    billing/
+    notes/             private Markdown notes (the worked example)
   app/               main, worker, feature list, start-up
 
 tests/

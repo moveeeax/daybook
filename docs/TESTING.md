@@ -72,13 +72,11 @@ The parsers that eat **external bytes** have libFuzzer harnesses in
 | Target | Parser under test | External input it models |
 |---|---|---|
 | `fuzz_traceparent` | `Observability::Trace::parse_traceparent` | `traceparent` header, straight off the network on every request |
-| `fuzz_decimal_cents` | `Billing::detail::parse_decimal_to_cents` (+ round-trip via `cents_to_decimal_string`) | amount strings in PayPal API/webhook bodies |
 | `fuzz_config_expand` | `Config::detail::expand_string` / `substitute_env_placeholders` | `${VAR}` placeholders in config files (fixed, cleared env for determinism) |
 | `fuzz_path_match` | `Utils::Strings::path_is_public` + CSV split/merge, `Api::normalize_path_for_metrics` | request paths and public-path CSV config |
 
 Harnesses check invariants, not just "no crash": accepted traceparents must be
-canonical and format→parse round-trip; accepted amounts must be non-negative
-and survive a cents→string→cents round trip; path normalization must stay
+canonical and format→parse round-trip; path normalization must stay
 rooted and idempotent.
 
 **Toolchain decision (why a separate build dir).** libFuzzer requires Clang;
@@ -86,7 +84,7 @@ CI's production toolchain is GCC + vcpkg, and rebuilding the vcpkg dependency
 world under a second compiler is a non-starter for a nightly. So the fuzzers
 deliberately do **not** link `app_core`: each harness compiles the specific
 parser TU directly, and those TUs are kept std-only for exactly this reason
-(`Trace.cpp`, `modules/billing/paypal/PayPalParse.cpp`, `platform/utils/Strings.cpp`;
+(`Trace.cpp`, `platform/utils/Strings.cpp`;
 `platform/config/ConfigExpand.cpp` additionally needs header-only nlohmann/json, taken
 from the distro package). If you move a fuzzed parser into a TU with heavier
 includes, the fuzz build breaks — that's the tripwire telling you to keep the

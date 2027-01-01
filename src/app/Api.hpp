@@ -33,11 +33,6 @@
 #include "core/admin/api/AuditController.hpp"
 #include "core/admin/api/JobsController.hpp"
 #include "core/auth/api/AuthController.hpp"
-#include "modules/billing/api/AdminBillingController.hpp"
-#include "modules/billing/api/BillingController.hpp"
-#include "modules/content/api/ContentPagesController.hpp"
-#include "modules/content/api/PostsController.hpp"
-#include "modules/content/api/UploadController.hpp"
 #include "modules/notes/api/NotesController.hpp"
 #include "platform/http/Middleware.hpp"
 

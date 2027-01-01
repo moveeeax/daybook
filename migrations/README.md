@@ -5,7 +5,7 @@ up on boot, applies any that aren't already in `schema_migrations`, and
 records what it did. Naming: `NNN_description.sql` (e.g. `001_users.sql`).
 
 For a worked example see
-[`modules/content/006_add_posts.sql`](modules/content/006_add_posts.sql).
+[`modules/notes/100_notes.sql`](modules/notes/100_notes.sql).
 
 ## Where a file goes
 

@@ -99,9 +99,9 @@ class SourceGates(GateCase):
 
     def test_a_route_outside_the_module_switch_is_caught(self):
         self.assert_bites(source.routes, self.PATHS,
-                          lambda tree: edit(tree, "src/modules/billing/Module.cpp", r"/api/v1/admin/billing/\*",
-                                            "/api/v1/admin/nothing/*"),
-                          "billing: route /api/v1/admin/billing/payments")
+                          lambda tree: edit(tree, "src/modules/notes/Module.cpp", r"/api/v1/notes/\*",
+                                            "/api/v1/nothing/*"),
+                          "notes: route /api/v1/notes/")
 
     def test_undocumented_route(self):
         self.assert_bites(
@@ -127,7 +127,7 @@ class SourceGates(GateCase):
     def test_module_named_outside_the_lists(self):
         self.assert_bites(
             source.module_deps, ("src",),
-            lambda t: append(t, "src/app/Core.cpp", '#include "modules/billing/Module.hpp"'),
+            lambda t: append(t, "src/app/Core.cpp", '#include "modules/notes/Module.hpp"'),
             "only app/Api.hpp and app/Features.cpp name modules")
 
     def test_bucket_duplicate_in_integration(self):

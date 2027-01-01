@@ -1,104 +1,88 @@
-/* The editor: source and preview side by side; one at a time on a phone. */
+/* The editor: one field, the Markdown formatted in place. */
 .n-editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
   margin-top: 12px;
-}
-.n-source {
-  min-height: 420px;
-  resize: vertical;
-  padding: 12px;
   border: 1px solid var(--g-glass-line);
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.18);
   color: var(--g-ink);
-  font:
-    13px/1.55 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
 }
-.n-preview {
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--g-glass-line);
-  border-radius: 12px;
-  overflow-wrap: anywhere;
+.n-editor .cm-editor.cm-focused {
+  outline: none;
 }
-.n-mode {
-  display: none;
+.n-editor:focus-within {
+  border-color: var(--g-ink-faint);
 }
-@media (max-width: 760px) {
-  .n-editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .n-mode {
-    display: inline-flex;
-  }
-  .n-show-write .n-preview,
-  .n-show-preview .n-source {
-    display: none;
-  }
-}
-.n-prose {
-  font-size: 15px;
+.n-editor .cm-scroller {
+  font-family: inherit;
   line-height: 1.6;
 }
-.n-prose h2,
-.n-prose h3,
-.n-prose h4 {
-  margin: 0.6em 0 0.3em;
+.n-editor .cm-content {
+  min-height: 420px;
+  padding: 12px 0;
+  font-size: 15px;
+  caret-color: var(--g-ink);
+}
+.n-editor .cm-line {
+  padding: 0 14px;
+}
+.n-editor .cm-placeholder {
+  color: var(--g-ink-faint);
+}
+.n-editor .n-h {
+  padding-top: 0.4em;
   font-weight: 500;
 }
-.n-prose h2 {
-  font-size: 20px;
+.n-editor .n-h1 {
+  font-size: 22px;
 }
-.n-prose h3 {
+.n-editor .n-h2 {
+  font-size: 19px;
+}
+.n-editor .n-h3 {
   font-size: 17px;
 }
-.n-prose h4 {
-  font-size: 15px;
+.n-editor .n-strong {
+  font-weight: 600;
 }
-.n-prose p,
-.n-prose ul,
-.n-prose ol,
-.n-prose blockquote,
-.n-prose pre {
-  margin: 0 0 0.8em;
+.n-editor .n-em {
+  font-style: italic;
 }
-.n-prose ul,
-.n-prose ol {
-  padding-left: 1.3em;
+.n-editor .n-code,
+.n-editor .n-codeline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.87em;
 }
-.n-prose ul {
-  list-style: disc;
+.n-editor .n-code {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: var(--g-glass);
 }
-.n-prose ol {
-  list-style: decimal;
+.n-editor .n-codeline {
+  background: rgba(0, 0, 0, 0.28);
 }
-.n-prose blockquote {
+.n-editor .cm-line.n-quote {
+  margin: 0 14px;
   padding-left: 12px;
   border-left: 2px solid var(--g-glass-line);
   color: var(--g-ink-soft);
 }
-.n-prose code {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--g-glass);
-  font:
-    12.5px ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
+.n-editor .n-bullet {
+  color: var(--g-ink-soft);
 }
-.n-prose pre {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.25);
-  overflow-x: auto;
+.n-editor .n-rule {
+  display: inline-block;
+  width: 100%;
+  vertical-align: middle;
+  border-top: 1px solid var(--g-glass-line);
 }
-.n-prose pre code {
-  padding: 0;
-  background: none;
+.n-editor .n-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  /* Under 16 px iOS zooms the page into the field. */
+  .n-editor .cm-content {
+    font-size: 16px;
+  }
 }
