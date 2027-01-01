@@ -23,9 +23,9 @@ TEST(FieldChecks, ACalendarDayMustExist) {
 
 TEST(FieldChecks, TextIsMeasuredInCharacters) {
     Api::Validation::Errors errs;
-    Api::Fields::text_length(errs, "title", std::string("Мир"), 1, 3);
+    Api::Fields::text_length(errs, json{{"title", "Мир"}}, "title", 1, 3);
     EXPECT_FALSE(errs.any());
-    Api::Fields::text_length(errs, "title", std::string("Миры"), 1, 3);
+    Api::Fields::text_length(errs, json{{"title", "Миры"}}, "title", 1, 3);
     EXPECT_TRUE(errs.any());
 }
 
