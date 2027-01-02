@@ -67,6 +67,7 @@ public:
                     ++counts.updated;
                 }
             }
+            return true;
         });
         return counts;
     }
@@ -93,6 +94,7 @@ private:
                     ++counts.updated;
                 }
             }
+            return true;
         });
         return counts;
     }

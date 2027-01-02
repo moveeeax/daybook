@@ -82,6 +82,7 @@ public:
                         stage.start_epoch);
                 }
             }
+            return true;
         });
         return counts;
     }

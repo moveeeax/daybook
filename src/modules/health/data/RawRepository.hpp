@@ -58,6 +58,7 @@ public:
                 account_id,
                 stream,
                 batch.dump());
+            return true;
         });
     }
 
