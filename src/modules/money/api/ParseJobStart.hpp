@@ -90,7 +90,7 @@ void start_parse_job(const std::string& owner,
             callback(too_many_parses());
             return;
         }
-        const nlohmann::json job = create(repo, replayed, [&](auto& txn, const std::string& job_id) {
+        const nlohmann::json job = create(repo, replayed, [&](auto& txn, const std::string&) {
             // The cap again, under the lock: two creates at once cannot both pass the count above.
             Repositories::JobRows::hold_slot(txn, spec.table, owner);
         });
