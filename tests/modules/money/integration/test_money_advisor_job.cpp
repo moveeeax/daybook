@@ -234,10 +234,10 @@ TEST_F(MoneyAdvisorJobTest, TheTickIsDueFromTheTargetHourToTheEndOfTheDay) {
     // The repeated ticks are no-ops: TheWeeklyEnqueueHappensOncePerUserAndWeek.
 }
 
-TEST_F(MoneyAdvisorJobTest, ARunningReviewIsRetriedAndALateResultChangesNothing) {
+TEST_F(MoneyAdvisorJobTest, ARunningReviewIsLeftAloneAndALateResultChangesNothing) {
     const auto [row, queued] = reports.create_or_get(kAnna, "month", "2026-09-01", "2026-09-30");
     ASSERT_EQ(reports.start(row["id"]), 1) << "a worker claimed the row and died";
-    EXPECT_THROW(run(row["id"]), std::runtime_error) << "a redelivery must not drop the review";
+    EXPECT_EQ(run(row["id"])["status"], "running") << "the row stays with its holder until it is stale";
     EXPECT_EQ((*reports.get(kAnna, row["id"]))["status"], "running");
 
     Database::get().execute_write([&](auto& txn) {

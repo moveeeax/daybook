@@ -266,10 +266,10 @@ TEST_F(MoneyParseJobTest, AQueuedRowTheQueueLostReadsAsFailedUntilADeliveryClaim
     EXPECT_EQ((*jobs.get(kAnna, id))["status"], "done");
 }
 
-TEST_F(MoneyParseJobTest, ARunningRowIsRetriedAndALateResultChangesNothing) {
+TEST_F(MoneyParseJobTest, ARunningRowIsLeftAloneAndALateResultChangesNothing) {
     const std::string id = text_job();
     ASSERT_EQ(jobs.start(id), 1) << "a worker claimed the row and died";
-    EXPECT_THROW(run(id), std::runtime_error) << "a redelivery must not drop the job";
+    EXPECT_EQ(run(id)["status"], "running") << "the row stays with its holder until it is stale";
     EXPECT_TRUE(provider.bodies.empty());
 
     Database::get().execute_write([&](auto& txn) {

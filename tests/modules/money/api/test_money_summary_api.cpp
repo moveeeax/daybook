@@ -37,7 +37,7 @@ constexpr const char* kDay = "2026-10-13";
 Security::Auth::AuthPrincipal owner() {
     Security::Auth::AuthPrincipal p;
     p.subject = kOwner;
-    p.raw_claims = json{{"sub", kOwner}, {"permissions", Domain::Permission::kGeneral}};
+    p.raw_claims = json{{"sub", kOwner}, {"permissions", Domain::Permission::kGeneral | Money::kUsePermission}};
     return p;
 }
 
