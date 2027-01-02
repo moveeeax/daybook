@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { shiftDays } from '@/modules/money/lib/dates';
+import { shiftDays } from '@/platform/lib/dates';
 
 import {
   budgetState,

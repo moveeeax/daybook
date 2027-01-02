@@ -10,17 +10,17 @@ import {
   MoneyAdvisorPage,
 } from '@/modules/money/pages/lazy';
 import type { FrontModule, RouteEntry } from '@/platform/lib/module';
-import '@/modules/money/kit/money.css';
+import '@/platform/components/kit/kit.css';
 
 /** Mirrors Money::kUsePermission (src/modules/money/Permission.hpp). */
 const USE_MONEY = 0x20;
 
-/** A Money page: the `.money` wrapper scopes money.css, dialogs included. */
+/** A Money page: the `.kit` wrapper scopes kit.css, dialogs included. */
 function page(path: string, Page: ComponentType): RouteEntry {
   return {
     path,
     element: (
-      <div className="money">
+      <div className="kit">
         <Page />
       </div>
     ),

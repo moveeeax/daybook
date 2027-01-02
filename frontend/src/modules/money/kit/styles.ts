@@ -1,4 +1,4 @@
-// The class names of the section's forms and buttons (money.css).
+// The class names of the section's forms and buttons (platform/components/kit/kit.css).
 export const cardClass = 'k-card';
 export const inputClass = 'k-input';
 export const textareaClass = 'k-input k-textarea';

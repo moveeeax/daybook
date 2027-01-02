@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useMoneySummary } from '@/modules/money/hooks/useMoney';
-import { formatDay } from '@/modules/money/lib/dates';
+import { formatDay } from '@/platform/lib/dates';
 import {
   SUMMARY_CURRENCIES,
   SUMMARY_PERIODS,

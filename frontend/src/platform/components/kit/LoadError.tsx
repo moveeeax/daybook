@@ -6,18 +6,21 @@ export function LoadError({
   error,
   onRetry,
   module,
+  notFound,
 }: {
   error: unknown;
   onRetry: () => void;
   /** The module a 404 points at, e.g. "money". */
   module: string;
+  /** What a 404 means on a detail page: the one record is gone. */
+  notFound?: string;
 }) {
   const off = error instanceof ApiClientError && error.status === 404 && error.code === 'not_found';
   return (
     <div role="alert" className="k-banner">
       <span className="k-error-text">
         {off
-          ? `Not found. The ${module} module may be off on this server.`
+          ? (notFound ?? `Not found. The ${module} module may be off on this server.`)
           : apiErrorMessage(error, 'Failed to load.')}
       </span>
       <button type="button" onClick={onRetry}>

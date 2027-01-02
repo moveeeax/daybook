@@ -1,7 +1,7 @@
 // Pure logic of the Money pages: formats, periods, per-currency totals, the
 // parse draft, small rules. Amounts of different currencies are never added.
 import { formatAmount, parseAmount } from '@/modules/money/lib/amounts';
-import { shiftDays } from '@/modules/money/lib/dates';
+import { shiftDays } from '@/platform/lib/dates';
 import { jobErrorText } from '@/modules/money/lib/parseJob';
 
 import type {
@@ -16,7 +16,7 @@ import type {
 } from './types';
 
 export * from './types';
-export { formatDay, isDay, todayLocal } from '@/modules/money/lib/dates';
+export { formatDay, isDay, todayLocal } from '@/platform/lib/dates';
 
 /**
  * A category's spend in a report, in its budget's currency: the block of that
