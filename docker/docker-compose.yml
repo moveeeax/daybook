@@ -72,6 +72,15 @@ services:
       JOBS_RESULT_TTL: ${JOBS_RESULT_TTL:-86400}
       JOBS_MAX_RETRIES: ${JOBS_MAX_RETRIES:-3}
       NOTES_ENABLED: ${NOTES_ENABLED:-false}
+      MONEY_ENABLED: ${MONEY_ENABLED:-false}
+      MONEY_RATES_SCHEDULE_HOURS: ${MONEY_RATES_SCHEDULE_HOURS:-0}
+      MONEY_ADVISOR_HOUR_UTC: ${MONEY_ADVISOR_HOUR_UTC:-7}
+      MONEY_LLM_BASE_URL: ${MONEY_LLM_BASE_URL:-}
+      MONEY_LLM_API_KEY: ${MONEY_LLM_API_KEY:-}
+      MONEY_LLM_MODEL: ${MONEY_LLM_MODEL:-}
+      MONEY_LLM_MODEL_VISION: ${MONEY_LLM_MODEL_VISION:-}
+      MONEY_LLM_PROMPT_PARSE: ${MONEY_LLM_PROMPT_PARSE:-}
+      MONEY_LLM_PROMPT_ADVISOR: ${MONEY_LLM_PROMPT_ADVISOR:-}
       GITHUB_ENABLED: ${GITHUB_ENABLED:-false}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
@@ -196,6 +205,13 @@ services:
       # Same data/auth/mail env as app — see the x-*-env anchors up top.
       <<: [*data-env, *auth-env, *mail-env]
       JOBS_ENABLED: "true"
+      MONEY_ENABLED: ${MONEY_ENABLED:-false}
+      MONEY_LLM_BASE_URL: ${MONEY_LLM_BASE_URL:-}
+      MONEY_LLM_API_KEY: ${MONEY_LLM_API_KEY:-}
+      MONEY_LLM_MODEL: ${MONEY_LLM_MODEL:-}
+      MONEY_LLM_MODEL_VISION: ${MONEY_LLM_MODEL_VISION:-}
+      MONEY_LLM_PROMPT_PARSE: ${MONEY_LLM_PROMPT_PARSE:-}
+      MONEY_LLM_PROMPT_ADVISOR: ${MONEY_LLM_PROMPT_ADVISOR:-}
       WORKER_ID: ${WORKER_ID:-worker-1}
       # Production-shaped default: only the real job types the app enqueues.
       # The demo handlers `echo`/`slow`/`fail` live in src/app/worker_main.cpp for

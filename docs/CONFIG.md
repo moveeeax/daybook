@@ -221,6 +221,22 @@ For URL components: `REDIS_HOST`, `REDIS_PORT`.
 |---|---|---|---|---|
 | `NOTES_ENABLED` | `notes.enabled` | bool | `false` | Master switch for the notes module (private Markdown notes under `/api/v1/notes`). Switched-off routes answer 404 |
 
+## Money
+
+| Env | JSON key | Type | Default | Notes |
+|---|---|---|---|---|
+| `MONEY_ENABLED` | `money.enabled` | bool | `false` | Master switch for the money module (`/api/v1/money`). Switched-off routes answer 404. The worker needs it too, and `money_rates`, `money_parse`, `money_advisor` in `WORKER_TYPES` |
+| `MONEY_RATES_SCHEDULE_HOURS` | `money.rates_schedule_hours` | int | `0` | Period of the `money_rates` job that stores the day's quotes against the US dollar (scheduled by the API). `0` disables it |
+| `MONEY_ADVISOR_HOUR_UTC` | `money.advisor_hour_utc` | int | `7` | Hour (UTC) the API queues each user's weekly review on their weekday; `-1` switches the schedule off |
+| `MONEY_LLM_BASE_URL` | `money.llm.base_url` | string | `""` | Base URL of an OpenAI-compatible chat completions API. With base URL, key, model or the prompt empty, the parse or the advisor is `not_configured`. The API and the worker both need the `MONEY_LLM_*` settings |
+| `MONEY_LLM_API_KEY` | `money.llm.api_key` | string | `""` | Bearer key of that API. Never log or commit it |
+| `MONEY_LLM_MODEL` | `money.llm.model` | string | `""` | Model of the money jobs |
+| `MONEY_LLM_MODEL_VISION` | `money.llm.model_vision` | string | `""` | Model for receipt photos; empty uses `MONEY_LLM_MODEL` |
+| `MONEY_LLM_PROMPT_PARSE` | `money.llm.prompt_parse` | string | `""` | System prompt of the parse job; example in [money/prompt-parse.example.md](money/prompt-parse.example.md) |
+| `MONEY_LLM_PROMPT_ADVISOR` | `money.llm.prompt_advisor` | string | `""` | System prompt of the advisor; example in [money/prompt-advisor.example.md](money/prompt-advisor.example.md) |
+| `MONEY_LLM_TIMEOUT_SECONDS` | `money.llm.timeout_seconds` | int | `60` | Provider timeout per call (at least 5) |
+| `MONEY_LLM_MAX_TOKENS` | `money.llm.max_tokens` | int | `2500` | Token cap of an answer (at least 100) |
+
 ## Mi Fitness sync
 
 | Env | JSON key | Type | Default | Notes |

@@ -1,0 +1,534 @@
+/* The section's own classes (rows, forms, the ledger), on the app's theme tokens. */
+.money {
+  --g-ink: hsl(var(--foreground));
+  --g-ink-soft: hsl(var(--foreground) / 0.8);
+  --g-ink-faint: hsl(var(--muted-foreground));
+  --g-ink-ghost: hsl(var(--border));
+  --g-glass-line: hsl(var(--border));
+  --g-late: hsl(var(--destructive));
+  --g-brand: hsl(var(--primary));
+  --g-ok: #047857;
+  --g-warn: #b45309;
+  --k-dlg-bg: hsl(var(--card));
+}
+.dark .money {
+  --g-ok: #34d399;
+  --g-warn: #fbbf24;
+}
+.money .k-sub {
+  font-size: 13px;
+  color: var(--g-ink-faint);
+}
+.money .k-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.money .k-tools > .k-grow {
+  flex: 1;
+}
+.money .k-tools-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .money .k-tools:has(.k-tools-line) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .money .k-tools-line.k-tools-end {
+    justify-content: flex-end;
+  }
+}
+.money .k-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--g-ink-soft);
+}
+.money .k-stepper button {
+  background: none;
+  border: 0;
+  color: var(--g-ink-soft);
+  font: inherit;
+  font-size: 18px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.money .k-btn {
+  font: inherit;
+  font-size: 13px;
+  color: var(--g-ink);
+  background: var(--g-ink-ghost);
+  border: 1px solid var(--g-glass-line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.money .k-btn:hover {
+  border-color: var(--g-ink-faint);
+}
+.money .k-btn.k-solid {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-color: hsl(var(--primary));
+}
+.money .k-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.money .k-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--g-brand);
+  cursor: pointer;
+}
+.money .k-group {
+  margin-top: 14px;
+}
+.money .k-group:first-child {
+  margin-top: 4px;
+}
+.money .k-group-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--g-ink-faint);
+}
+.money .k-group-label.k-late {
+  color: var(--g-late);
+}
+.money .k-row {
+  border-top: 1px solid var(--g-ink-ghost);
+}
+.money .k-group-rows > .k-row:first-child {
+  border-top: 0;
+}
+.money .k-row-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.money .k-row-head {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  padding: 9px 2px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+.money button.k-row-head {
+  cursor: pointer;
+}
+.money .k-row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.money .k-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  transform: translateY(-1px);
+}
+.money .k-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.money .k-row-right {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.money .k-row-sub {
+  font-size: 12.5px;
+  color: var(--g-ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.money .k-dot + .k-row-title,
+.money .k-row-top:has(.k-dot) + .k-row-sub {
+  margin-left: 0;
+}
+.money .k-row-top:has(.k-dot) + .k-row-sub {
+  padding-left: 18px;
+}
+.money .k-row-more {
+  padding: 2px 2px 12px 18px;
+  font-size: 13px;
+  color: var(--g-ink-soft);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.money .k-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.money .k-amount {
+  font-variant-numeric: tabular-nums;
+}
+.money .k-pos {
+  color: var(--g-ok);
+}
+.money .k-muted {
+  color: var(--g-ink-faint);
+}
+.money .k-empty {
+  padding: 14px 2px;
+  color: var(--g-ink-faint);
+  font-size: 14px;
+}
+.money .k-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 4px;
+  color: var(--g-ink-soft);
+}
+.money .k-facts div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.money .k-facts dt {
+  color: var(--g-ink-faint);
+}
+.money .k-facts dd {
+  margin: 0;
+  color: var(--g-ink);
+  font-weight: 500;
+}
+.money .k-meter {
+  min-width: 0;
+}
+.money .k-meter-label {
+  font-size: 13px;
+  color: var(--g-ink-soft);
+}
+.money .k-meter-bar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--g-ink-ghost);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.money .k-meter-bar i {
+  display: block;
+  height: 100%;
+  background: var(--g-ink);
+}
+.money .k-meter-bar i.k-late {
+  background: var(--g-late);
+}
+.money .k-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  margin: 4px 0 8px;
+  border-radius: 10px;
+  background: var(--g-ink-ghost);
+  color: var(--g-ink-soft);
+  font-size: 13px;
+}
+.money .k-banner a,
+.money .k-banner button {
+  color: var(--g-ink);
+  background: none;
+  border: 0;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.money .k-form {
+  display: grid;
+  gap: 12px;
+}
+.money .k-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.money .k-field label {
+  font-size: 12px;
+  color: var(--g-ink-faint);
+}
+.money .k-field :is(input, select, textarea),
+.money .k-input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--g-ink);
+  background: var(--g-ink-ghost);
+  border: 1px solid var(--g-glass-line);
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+.money .k-field :is(input, select, textarea):focus-visible,
+.money .k-input:focus-visible {
+  outline: 2px solid var(--g-brand);
+  outline-offset: 1px;
+}
+.money .k-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--g-late);
+}
+.money .k-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.money .k-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.money .k-dlg-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.money .k-x {
+  background: none;
+  border: 0;
+  color: var(--g-ink-faint);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.money .k-dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.money :is(.k-btn, .k-row-head, .k-link, .k-x):focus-visible {
+  outline: 2px solid var(--g-brand);
+  outline-offset: 2px;
+}
+.money .k-input[aria-invalid='true'] {
+  border-color: var(--g-late);
+}
+.money .k-input::placeholder {
+  color: var(--g-ink-faint);
+}
+.money .k-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.money .k-panel {
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--g-glass-line);
+  background: var(--k-dlg-bg);
+  color: var(--g-ink);
+}
+@media (max-width: 640px) {
+  .money .k-panel {
+    border-radius: 18px 18px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+.money .k-error-text {
+  color: var(--g-late);
+}
+@keyframes k-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.money .k-totals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 12px;
+}
+.money .k-input.k-compact {
+  width: auto;
+  padding: 3px 8px;
+  font-size: 13px;
+}
+.money .k-stepper button {
+  display: inline-grid;
+  place-items: center;
+}
+.money .k-stepper button {
+  position: relative;
+}
+.money .k-stepper button::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 32px) / 2);
+}
+.money .k-warn-text {
+  color: var(--g-warn);
+}
+.money .k-sub .k-totals {
+  display: inline-flex;
+}
+.money .k-field > span:first-child {
+  font-size: 12px;
+  color: var(--g-ink-faint);
+}
+.money .k-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--g-glass-line);
+}
+.money .k-seg button {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--g-ink-faint);
+  cursor: pointer;
+}
+.money .k-seg button.k-seg-on {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.money .k-cap {
+  text-transform: capitalize;
+}
+.money .k-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--g-ink-soft);
+}
+.money .k-code {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.money .k-review {
+  margin: 10px 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--g-ink-soft);
+}
+.money .k-details {
+  margin: 8px 0;
+  font-size: 12.5px;
+  color: var(--g-ink-faint);
+}
+.money .k-details summary {
+  cursor: pointer;
+}
+.money .k-details pre {
+  max-height: 320px;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--g-ink-ghost);
+  white-space: pre-wrap;
+}
+.money .k-link-plain {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.money .k-seg-start {
+  align-self: flex-start;
+}
+.money .k-seg-wide {
+  display: flex;
+  margin: 10px 0 2px;
+  overflow-x: auto;
+}
+.money .k-seg-wide button {
+  flex: 1;
+  white-space: nowrap;
+}
+.money .k-line {
+  padding: 10px 0;
+  border-top: 1px solid var(--g-ink-ghost);
+}
+.money .k-btn.k-chip {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.money .k-panel-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+.money .k-sub .k-totals {
+  justify-content: flex-start;
+}
+.money .k-input.k-select-inline {
+  width: auto;
+  padding: 2px 8px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+.money .k-banner .k-grow {
+  flex: 1;
+}
+@media (max-width: 640px) {
+  .money .k-sub .k-totals {
+    display: grid;
+    gap: 2px;
+  }
+}
+.money .num {
+  font-variant-numeric: tabular-nums;
+}
+.money .k-placeholder {
+  min-height: 48px;
+  border-radius: 12px;
+  background: hsl(var(--muted));
+  animation: money-pulse 1.4s ease-in-out infinite;
+}
+@keyframes money-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .money .k-placeholder {
+    animation: none;
+  }
+}

@@ -1,0 +1,1 @@
+Money module: accounts, a multi-currency ledger, transfers, categories with budgets, reports, daily rates, an LLM parse of texts and receipts, and a weekly review, ported from Life OS (`MONEY_ENABLED`, role bit 0x20).
