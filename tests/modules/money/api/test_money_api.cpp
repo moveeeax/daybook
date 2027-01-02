@@ -1000,7 +1000,7 @@ TEST_F(MoneyParseApiTest, WithoutAHintDateTheParseTakesTodayInTheGivenZone) {
     controller.parseText(req, [&](const HttpResponsePtr& r) { resp = r; });
     ASSERT_TRUE(resp);
     ASSERT_EQ(resp->statusCode(), k202Accepted) << resp->body();
-    TestHelpers::expect_matches_schema(resp, "POST", "/api/v1/money/parse");
+    MoneyTest::expect_2xx_matches_schema(resp, Post, "/api/v1/money/parse");
     const json row =
         body_of(call_id(&Api::MoneyController::parseStatus, user(kAnna), Get, body_of(resp)["data"]["id"]))["data"];
     EXPECT_EQ(row["hint_date"], local);
@@ -1214,7 +1214,7 @@ TEST_F(MoneyAdvisorApiTest, WithoutADateTheRunIsForThePeriodOfTodayInTheGivenZon
     controller.advisorRun(req, [&](const HttpResponsePtr& r) { resp = r; });
     ASSERT_TRUE(resp);
     ASSERT_EQ(resp->statusCode(), k202Accepted) << resp->body();
-    TestHelpers::expect_matches_schema(resp, "POST", "/api/v1/money/advisor/run");
+    MoneyTest::expect_2xx_matches_schema(resp, Post, "/api/v1/money/advisor/run");
     const auto week = Money::Period::of(Money::Period::Kind::week, local);
     EXPECT_EQ(body_of(resp)["data"]["period_start"], week.from);
     EXPECT_EQ(body_of(resp)["data"]["period_end"], week.to);

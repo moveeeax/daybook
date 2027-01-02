@@ -136,7 +136,7 @@ protected:
         HttpResponsePtr captured;
         c.summary(req, [&](const HttpResponsePtr& r) { captured = r; });
         EXPECT_TRUE(captured);
-        MoneyTest::expect_2xx_matches_schema(captured, "GET", "/api/v1/money/summary");
+        MoneyTest::expect_2xx_matches_schema(captured, Get, "/api/v1/money/summary");
         return captured;
     }
 
