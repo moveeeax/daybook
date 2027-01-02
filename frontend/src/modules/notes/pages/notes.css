@@ -1,16 +1,15 @@
 /* The editor: one field, the Markdown formatted in place. */
 .n-editor {
-  margin-top: 12px;
-  border: 1px solid var(--g-glass-line);
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.18);
-  color: var(--g-ink);
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
 }
 .n-editor .cm-editor.cm-focused {
   outline: none;
 }
 .n-editor:focus-within {
-  border-color: var(--g-ink-faint);
+  border-color: hsl(var(--ring));
 }
 .n-editor .cm-scroller {
   font-family: inherit;
@@ -20,13 +19,13 @@
   min-height: 420px;
   padding: 12px 0;
   font-size: 15px;
-  caret-color: var(--g-ink);
+  caret-color: hsl(var(--foreground));
 }
 .n-editor .cm-line {
   padding: 0 14px;
 }
 .n-editor .cm-placeholder {
-  color: var(--g-ink-faint);
+  color: hsl(var(--ring));
 }
 .n-editor .n-h {
   padding-top: 0.4em;
@@ -55,25 +54,25 @@
 .n-editor .n-code {
   padding: 1px 3px;
   border-radius: 4px;
-  background: var(--g-glass);
+  background: hsl(var(--muted));
 }
 .n-editor .n-codeline {
-  background: rgba(0, 0, 0, 0.28);
+  background: hsl(var(--muted));
 }
 .n-editor .cm-line.n-quote {
   margin: 0 14px;
   padding-left: 12px;
-  border-left: 2px solid var(--g-glass-line);
-  color: var(--g-ink-soft);
+  border-left: 2px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
 }
 .n-editor .n-bullet {
-  color: var(--g-ink-soft);
+  color: hsl(var(--muted-foreground));
 }
 .n-editor .n-rule {
   display: inline-block;
   width: 100%;
   vertical-align: middle;
-  border-top: 1px solid var(--g-glass-line);
+  border-top: 1px solid hsl(var(--border));
 }
 .n-editor .n-link {
   text-decoration: underline;

@@ -1,12 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
-import { useBlocker, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useBlocker, useNavigate, useParams } from 'react-router-dom';
 
-import { ConfirmDialog } from '@/platform/kit/ConfirmDialog';
+import { ConfirmDialog } from '@/platform/components/ConfirmDialog';
+import { FormField } from '@/platform/components/FormField';
+import { Button } from '@/platform/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/platform/components/ui/card';
+import { apiErrorMessage } from '@/platform/lib/api/client';
 import { useDeleteNote, useNote, useSaveNote } from '@/modules/notes/hooks/useNotes';
 import { draftOf, isDirty, mergeSaved, tagsFrom, type Draft, type Note } from '@/modules/notes/lib';
 
-import { LoadError, NotesFrame, Placeholder } from './frame';
 import { MarkdownEditor } from './MarkdownEditor';
+
+/** The page frame of one note, in the layout of the other pages. */
+function Frame({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="container mx-auto py-8 max-w-3xl space-y-3">
+      <Link to="/notes" className="text-sm text-muted-foreground hover:text-foreground">
+        ← All notes
+      </Link>
+      <Card>
+        <CardHeader>
+          <CardTitle className="break-words">{title}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">{children}</CardContent>
+      </Card>
+    </div>
+  );
+}
 
 /** One note: the fields of a blog post and one field for its Markdown. */
 export function NoteEditorPage() {
@@ -14,20 +34,21 @@ export function NoteEditorPage() {
   const note = useNote(id);
   if (note.isPending) {
     return (
-      <NotesFrame headline="Note">
-        <Placeholder />
-      </NotesFrame>
+      <Frame title="Note">
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      </Frame>
     );
   }
   if (note.isError || !note.data) {
     return (
-      <NotesFrame headline="Note">
-        <LoadError
-          error={note.error}
-          onRetry={() => void note.refetch()}
-          notFound="This note is not here: it may have been deleted."
-        />
-      </NotesFrame>
+      <Frame title="Note">
+        <p role="alert" className="text-sm text-destructive">
+          {apiErrorMessage(note.error)}
+        </p>
+        <Button variant="outline" onClick={() => void note.refetch()}>
+          Retry
+        </Button>
+      </Frame>
     );
   }
   return <Editor key={note.data.id} note={note.data} />;
@@ -58,7 +79,7 @@ function Editor({ note }: { note: Note }) {
     setD((cur) => ({ ...cur, [k]: e.target.value }));
 
   // Leaving the page with unsaved words asks first: the tab closing through
-  // the browser's prompt, a move inside the app through the kit confirm.
+  // the browser's prompt, a move inside the app through a confirm dialog.
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -84,72 +105,71 @@ function Editor({ note }: { note: Note }) {
   };
 
   return (
-    <NotesFrame
-      headline={<span data-num-ok>{d.title || 'Untitled'}</span>}
-      sub={dirty ? 'Private · unsaved' : 'Private'}
-      tools={
-        <>
-          <span className="k-grow" />
-          <button type="button" className="k-btn k-danger" onClick={() => setConfirm(true)}>
-            Delete
-          </button>
-          <button
-            type="button"
-            className="k-btn k-solid"
-            disabled={!dirty || save.isPending}
-            onClick={submit}
-          >
-            {save.isPending ? 'Saving…' : 'Save'}
-          </button>
-        </>
-      }
-    >
-      <div className="k-form">
-        <label className="k-field">
-          <span>Title</span>
-          <input required maxLength={200} value={d.title} onChange={set('title')} />
-        </label>
-        <div className="k-fields">
-          <label className="k-field">
-            <span>Topic</span>
-            <input maxLength={60} value={d.topic} onChange={set('topic')} />
-          </label>
-          <label className="k-field">
-            <span>Tags, comma between</span>
-            <input value={d.tags} onChange={set('tags')} />
-          </label>
-        </div>
-        <div className="k-fields">
-          <label className="k-field">
-            <span>Slug</span>
-            <input
-              maxLength={120}
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-              value={d.slug}
-              onChange={set('slug')}
-            />
-          </label>
-          <label className="k-field">
-            <span>Day it is about (optional)</span>
-            <input type="date" value={d.date} onChange={set('date')} />
-          </label>
-        </div>
-        <label className="k-field">
-          <span>Summary</span>
-          <input
-            maxLength={500}
-            value={d.summary}
-            onChange={set('summary')}
-            placeholder="One or two lines for a list"
-          />
-        </label>
+    <Frame title={d.title || 'Untitled'}>
+      <FormField
+        id="note-title"
+        label="Title"
+        value={d.title}
+        onChange={set('title')}
+        required
+        maxLength={200}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="note-topic"
+          label="Topic"
+          value={d.topic}
+          onChange={set('topic')}
+          maxLength={60}
+        />
+        <FormField
+          id="note-tags"
+          label="Tags, comma between"
+          value={d.tags}
+          onChange={set('tags')}
+        />
+        <FormField
+          id="note-slug"
+          label="Slug"
+          value={d.slug}
+          onChange={set('slug')}
+          maxLength={120}
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+        />
+        <FormField
+          id="note-date"
+          label="Day it is about (optional)"
+          value={d.date}
+          onChange={set('date')}
+          type="date"
+          className="dark:[color-scheme:dark]"
+        />
       </div>
+      <FormField
+        id="note-summary"
+        label="Summary"
+        value={d.summary}
+        onChange={set('summary')}
+        maxLength={500}
+        placeholder="One or two lines for a list"
+      />
       {save.error && (
-        <p role="alert" className="k-error">
+        <p role="alert" className="text-sm text-destructive">
           {save.error}
         </p>
       )}
       <MarkdownEditor value={d.body} onChange={(body) => setD((cur) => ({ ...cur, body }))} />
+      <div className="flex items-center justify-end gap-2">
+        <span className="mr-auto text-sm text-muted-foreground">
+          {dirty ? 'Unsaved changes' : 'Saved'}
+        </span>
+        <Button variant="ghost" onClick={() => setConfirm(true)}>
+          Delete
+        </Button>
+        <Button disabled={!dirty || save.isPending} onClick={submit}>
+          {save.isPending ? 'Saving…' : 'Save'}
+        </Button>
+      </div>
       {confirm && (
         <ConfirmDialog
           title={`Delete “${note.title}”?`}
@@ -171,6 +191,6 @@ function Editor({ note }: { note: Note }) {
           onClose={() => blocker.reset()}
         />
       )}
-    </NotesFrame>
+    </Frame>
   );
 }

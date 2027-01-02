@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { useDeleteEntity, useSaveEntity } from '@/platform/hooks/crud';
+import { useApiMutation } from '@/platform/hooks/useApiMutation';
 import { api } from '@/platform/lib/api/client';
 import { noteKeys } from '@/modules/notes/lib/queryKeys';
 import type { Note, NoteFacet, NoteInput } from '@/modules/notes/lib';
@@ -35,17 +35,25 @@ export function useNoteList(filter: NoteFilter) {
 export function useNote(id: string) {
   return useQuery({
     queryKey: noteKeys.one(id),
-    queryFn: async ({ signal }) => {
-      const note = (await api.getJson<{ data: Note }>(`${BASE}/${id}`, { signal })).data;
-      return note;
-    },
+    queryFn: async ({ signal }) =>
+      (await api.getJson<{ data: Note }>(`${BASE}/${id}`, { signal })).data,
   });
 }
 
+/** POST when `id` is null, else PATCH that note; resolves to the saved note. */
 export function useSaveNote(id: string | null, onSuccess?: (n: Note) => void) {
-  return useSaveEntity<NoteInput, Note>(BASE, id, { invalidate: WRITES, onSuccess });
+  return useApiMutation(
+    async (body: NoteInput) =>
+      id
+        ? (await api.patchJson<{ data: Note }>(`${BASE}/${id}`, { body })).data
+        : (await api.postJson<{ data: Note }>(BASE, { body })).data,
+    { invalidate: WRITES, onSuccess },
+  );
 }
 
 export function useDeleteNote(onSuccess?: () => void) {
-  return useDeleteEntity(BASE, { invalidate: WRITES, onSuccess });
+  return useApiMutation((id: string) => api.deleteJson<unknown>(`${BASE}/${id}`), {
+    invalidate: WRITES,
+    onSuccess,
+  });
 }

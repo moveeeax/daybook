@@ -71,5 +71,5 @@ export function MarkdownEditor({
     });
   }, [value]);
 
-  return <div ref={host} className="n-editor" data-num-ok />;
+  return <div ref={host} className="n-editor" />;
 }

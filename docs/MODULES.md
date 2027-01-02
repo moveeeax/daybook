@@ -14,7 +14,7 @@ includes it. There are no generators: copy `src/modules/notes/`.
 | --- | --- |
 | `src/modules/<name>/Module.{hpp,cpp}` | a `Platform::Feature` (`src/platform/module/Feature.hpp`): name, public paths, startup, job types, periodic tasks |
 | `src/modules/<name>/{api,app,domain,data}/` | HTTP, use cases, types and rules, storage; `emails/` or `jobs/` where needed |
-| `frontend/src/modules/<name>/` | `index.tsx` exports a `FrontModule` (`frontend/src/platform/lib/module.ts`): routes, admin tiles, account link, user card. A route with `layout: 'shell'` renders in the glass shell (`app/shell`, `platform/kit`). Module-only types go in `lib/` (see notes' `lib/types.ts`) |
+| `frontend/src/modules/<name>/` | `index.tsx` exports a `FrontModule` (`frontend/src/platform/lib/module.ts`): routes, admin tiles, account link, user card. Module-only types go in `lib/` (see notes' `lib/types.ts`) |
 | `migrations/modules/<name>/` | its schema |
 | `tests/modules/<name>/{unit,integration,api,e2e,fuzz}/` | its tests; fuzz harnesses are declared in `fuzz/fuzz.cmake` |
 | `templates/email/<name>/` | its e-mail templates |
