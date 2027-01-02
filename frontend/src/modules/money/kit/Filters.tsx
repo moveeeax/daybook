@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
-import { Sheet } from './Sheet';
+import { Sheet } from '@/platform/components/kit';
 
 /** "Filter · N": the section's selects in a sheet instead of a row over the list. */
 export function Filters({

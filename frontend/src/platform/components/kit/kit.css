@@ -1,5 +1,5 @@
-/* The section's own classes (rows, forms, the ledger), on the app's theme tokens. */
-.money {
+/* The section pages' classes (rows, forms, buttons), on the app's theme tokens. A page wraps itself in `.kit`. */
+.kit {
   --g-ink: hsl(var(--foreground));
   --g-ink-soft: hsl(var(--foreground) / 0.8);
   --g-ink-faint: hsl(var(--muted-foreground));
@@ -11,46 +11,46 @@
   --g-warn: #b45309;
   --k-dlg-bg: hsl(var(--card));
 }
-.dark .money {
+.dark .kit {
   --g-ok: #34d399;
   --g-warn: #fbbf24;
 }
-.money .k-sub {
+.kit .k-sub {
   font-size: 13px;
   color: var(--g-ink-faint);
 }
-.money .k-tools {
+.kit .k-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 6px 0 12px;
 }
-.money .k-tools > .k-grow {
+.kit .k-tools > .k-grow {
   flex: 1;
 }
-.money .k-tools-line {
+.kit .k-tools-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 @media (max-width: 640px) {
-  .money .k-tools:has(.k-tools-line) {
+  .kit .k-tools:has(.k-tools-line) {
     flex-direction: column;
     align-items: stretch;
   }
-  .money .k-tools-line.k-tools-end {
+  .kit .k-tools-line.k-tools-end {
     justify-content: flex-end;
   }
 }
-.money .k-stepper {
+.kit .k-stepper {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--g-ink-soft);
 }
-.money .k-stepper button {
+.kit .k-stepper button {
   background: none;
   border: 0;
   color: var(--g-ink-soft);
@@ -59,7 +59,7 @@
   padding: 0 6px;
   cursor: pointer;
 }
-.money .k-btn {
+.kit .k-btn {
   font: inherit;
   font-size: 13px;
   color: var(--g-ink);
@@ -70,19 +70,19 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.money .k-btn:hover {
+.kit .k-btn:hover {
   border-color: var(--g-ink-faint);
 }
-.money .k-btn.k-solid {
+.kit .k-btn.k-solid {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   border-color: hsl(var(--primary));
 }
-.money .k-btn:disabled {
+.kit .k-btn:disabled {
   opacity: 0.5;
   cursor: default;
 }
-.money .k-link {
+.kit .k-link {
   background: none;
   border: 0;
   padding: 0;
@@ -90,13 +90,13 @@
   color: var(--g-brand);
   cursor: pointer;
 }
-.money .k-group {
+.kit .k-group {
   margin-top: 14px;
 }
-.money .k-group:first-child {
+.kit .k-group:first-child {
   margin-top: 4px;
 }
-.money .k-group-label {
+.kit .k-group-label {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -107,21 +107,21 @@
   text-transform: uppercase;
   color: var(--g-ink-faint);
 }
-.money .k-group-label.k-late {
+.kit .k-group-label.k-late {
   color: var(--g-late);
 }
-.money .k-row {
+.kit .k-row {
   border-top: 1px solid var(--g-ink-ghost);
 }
-.money .k-group-rows > .k-row:first-child {
+.kit .k-group-rows > .k-row:first-child {
   border-top: 0;
 }
-.money .k-row-line {
+.kit .k-row-line {
   display: flex;
   align-items: flex-start;
   gap: 10px;
 }
-.money .k-row-head {
+.kit .k-row-head {
   flex: 1;
   min-width: 0;
   display: grid;
@@ -133,49 +133,49 @@
   color: inherit;
   font: inherit;
 }
-.money button.k-row-head {
+.kit button.k-row-head {
   cursor: pointer;
 }
-.money .k-row-top {
+.kit .k-row-top {
   display: flex;
   align-items: baseline;
   gap: 10px;
   min-width: 0;
 }
-.money .k-dot {
+.kit .k-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   flex: none;
   transform: translateY(-1px);
 }
-.money .k-row-title {
+.kit .k-row-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.money .k-row-right {
+.kit .k-row-right {
   flex: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.money .k-row-sub {
+.kit .k-row-sub {
   font-size: 12.5px;
   color: var(--g-ink-faint);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.money .k-dot + .k-row-title,
-.money .k-row-top:has(.k-dot) + .k-row-sub {
+.kit .k-dot + .k-row-title,
+.kit .k-row-top:has(.k-dot) + .k-row-sub {
   margin-left: 0;
 }
-.money .k-row-top:has(.k-dot) + .k-row-sub {
+.kit .k-row-top:has(.k-dot) + .k-row-sub {
   padding-left: 18px;
 }
-.money .k-row-more {
+.kit .k-row-more {
   padding: 2px 2px 12px 18px;
   font-size: 13px;
   color: var(--g-ink-soft);
@@ -183,68 +183,68 @@
   gap: 8px;
   min-width: 0;
 }
-.money .k-actions {
+.kit .k-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
 }
-.money .k-amount {
+.kit .k-amount {
   font-variant-numeric: tabular-nums;
 }
-.money .k-pos {
+.kit .k-pos {
   color: var(--g-ok);
 }
-.money .k-muted {
+.kit .k-muted {
   color: var(--g-ink-faint);
 }
-.money .k-empty {
+.kit .k-empty {
   padding: 14px 2px;
   color: var(--g-ink-faint);
   font-size: 14px;
 }
-.money .k-facts {
+.kit .k-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
   margin: 10px 0 4px;
   color: var(--g-ink-soft);
 }
-.money .k-facts div {
+.kit .k-facts div {
   display: flex;
   gap: 6px;
   align-items: baseline;
 }
-.money .k-facts dt {
+.kit .k-facts dt {
   color: var(--g-ink-faint);
 }
-.money .k-facts dd {
+.kit .k-facts dd {
   margin: 0;
   color: var(--g-ink);
   font-weight: 500;
 }
-.money .k-meter {
+.kit .k-meter {
   min-width: 0;
 }
-.money .k-meter-label {
+.kit .k-meter-label {
   font-size: 13px;
   color: var(--g-ink-soft);
 }
-.money .k-meter-bar {
+.kit .k-meter-bar {
   height: 4px;
   border-radius: 4px;
   background: var(--g-ink-ghost);
   overflow: hidden;
   margin-top: 4px;
 }
-.money .k-meter-bar i {
+.kit .k-meter-bar i {
   display: block;
   height: 100%;
   background: var(--g-ink);
 }
-.money .k-meter-bar i.k-late {
+.kit .k-meter-bar i.k-late {
   background: var(--g-late);
 }
-.money .k-banner {
+.kit .k-banner {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -256,8 +256,8 @@
   color: var(--g-ink-soft);
   font-size: 13px;
 }
-.money .k-banner a,
-.money .k-banner button {
+.kit .k-banner a,
+.kit .k-banner button {
   color: var(--g-ink);
   background: none;
   border: 0;
@@ -265,21 +265,21 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.money .k-form {
+.kit .k-form {
   display: grid;
   gap: 12px;
 }
-.money .k-field {
+.kit .k-field {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
-.money .k-field label {
+.kit .k-field label {
   font-size: 12px;
   color: var(--g-ink-faint);
 }
-.money .k-field :is(input, select, textarea),
-.money .k-input {
+.kit .k-field :is(input, select, textarea),
+.kit .k-input {
   width: 100%;
   min-width: 0;
   font: inherit;
@@ -290,34 +290,34 @@
   border-radius: 9px;
   padding: 7px 10px;
 }
-.money .k-field :is(input, select, textarea):focus-visible,
-.money .k-input:focus-visible {
+.kit .k-field :is(input, select, textarea):focus-visible,
+.kit .k-input:focus-visible {
   outline: 2px solid var(--g-brand);
   outline-offset: 1px;
 }
-.money .k-error {
+.kit .k-error {
   margin: 0;
   font-size: 12px;
   color: var(--g-late);
 }
-.money .k-fields {
+.kit .k-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.money .k-dlg-head {
+.kit .k-dlg-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 12px;
 }
-.money .k-dlg-head h2 {
+.kit .k-dlg-head h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 500;
 }
-.money .k-x {
+.kit .k-x {
   background: none;
   border: 0;
   color: var(--g-ink-faint);
@@ -325,29 +325,29 @@
   line-height: 1;
   cursor: pointer;
 }
-.money .k-dlg-actions {
+.kit .k-dlg-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 14px;
 }
-.money :is(.k-btn, .k-row-head, .k-link, .k-x):focus-visible {
+.kit :is(.k-btn, .k-row-head, .k-link, .k-x):focus-visible {
   outline: 2px solid var(--g-brand);
   outline-offset: 2px;
 }
-.money .k-input[aria-invalid='true'] {
+.kit .k-input[aria-invalid='true'] {
   border-color: var(--g-late);
 }
-.money .k-input::placeholder {
+.kit .k-input::placeholder {
   color: var(--g-ink-faint);
 }
-.money .k-btn {
+.kit .k-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
-.money .k-panel {
+.kit .k-panel {
   padding: 16px 18px 18px;
   border-radius: 18px;
   border: 1px solid var(--g-glass-line);
@@ -355,14 +355,14 @@
   color: var(--g-ink);
 }
 @media (max-width: 640px) {
-  .money .k-panel {
+  .kit .k-panel {
     border-radius: 18px 18px 0 0;
     padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     max-height: 90dvh;
     overflow-y: auto;
   }
 }
-.money .k-error-text {
+.kit .k-error-text {
   color: var(--g-late);
 }
 @keyframes k-pulse {
@@ -370,47 +370,47 @@
     opacity: 0.5;
   }
 }
-.money .k-totals {
+.kit .k-totals {
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 2px 12px;
 }
-.money .k-input.k-compact {
+.kit .k-input.k-compact {
   width: auto;
   padding: 3px 8px;
   font-size: 13px;
 }
-.money .k-stepper button {
+.kit .k-stepper button {
   display: inline-grid;
   place-items: center;
 }
-.money .k-stepper button {
+.kit .k-stepper button {
   position: relative;
 }
-.money .k-stepper button::before {
+.kit .k-stepper button::before {
   content: '';
   position: absolute;
   inset: min(0px, (100% - 32px) / 2);
 }
-.money .k-warn-text {
+.kit .k-warn-text {
   color: var(--g-warn);
 }
-.money .k-sub .k-totals {
+.kit .k-sub .k-totals {
   display: inline-flex;
 }
-.money .k-field > span:first-child {
+.kit .k-field > span:first-child {
   font-size: 12px;
   color: var(--g-ink-faint);
 }
-.money .k-seg {
+.kit .k-seg {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
   border-radius: 999px;
   border: 1px solid var(--g-glass-line);
 }
-.money .k-seg button {
+.kit .k-seg button {
   font: inherit;
   font-size: 12.5px;
   padding: 2px 10px;
@@ -420,39 +420,39 @@
   color: var(--g-ink-faint);
   cursor: pointer;
 }
-.money .k-seg button.k-seg-on {
+.kit .k-seg button.k-seg-on {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
-.money .k-cap {
+.kit .k-cap {
   text-transform: capitalize;
 }
-.money .k-check {
+.kit .k-check {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   color: var(--g-ink-soft);
 }
-.money .k-code {
+.kit .k-code {
   font-weight: 600;
   letter-spacing: 0.04em;
 }
-.money .k-review {
+.kit .k-review {
   margin: 10px 0;
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--g-ink-soft);
 }
-.money .k-details {
+.kit .k-details {
   margin: 8px 0;
   font-size: 12.5px;
   color: var(--g-ink-faint);
 }
-.money .k-details summary {
+.kit .k-details summary {
   cursor: pointer;
 }
-.money .k-details pre {
+.kit .k-details pre {
   max-height: 320px;
   overflow: auto;
   margin: 8px 0 0;
@@ -461,7 +461,7 @@
   background: var(--g-ink-ghost);
   white-space: pre-wrap;
 }
-.money .k-link-plain {
+.kit .k-link-plain {
   background: none;
   border: 0;
   padding: 0;
@@ -470,65 +470,92 @@
   text-align: left;
   cursor: pointer;
 }
-.money .k-seg-start {
+.kit .k-seg-start {
   align-self: flex-start;
 }
-.money .k-seg-wide {
+.kit .k-seg-wide {
   display: flex;
   margin: 10px 0 2px;
   overflow-x: auto;
 }
-.money .k-seg-wide button {
+.kit .k-seg-wide button {
   flex: 1;
   white-space: nowrap;
 }
-.money .k-line {
+.kit .k-line {
   padding: 10px 0;
   border-top: 1px solid var(--g-ink-ghost);
 }
-.money .k-btn.k-chip {
+.kit .k-btn.k-chip {
   padding: 3px 10px;
   font-size: 12px;
 }
-.money .k-panel-title {
+.kit .k-panel-title {
   margin: 0;
   font-size: 17px;
   font-weight: 500;
 }
-.money .k-sub .k-totals {
+.kit .k-sub .k-totals {
   justify-content: flex-start;
 }
-.money .k-input.k-select-inline {
+.kit .k-input.k-select-inline {
   width: auto;
   padding: 2px 8px;
   font-size: 13px;
   border-radius: 999px;
 }
-.money .k-banner .k-grow {
+.kit .k-banner .k-grow {
   flex: 1;
 }
 @media (max-width: 640px) {
-  .money .k-sub .k-totals {
+  .kit .k-sub .k-totals {
     display: grid;
     gap: 2px;
   }
 }
-.money .num {
+.kit .num {
   font-variant-numeric: tabular-nums;
 }
-.money .k-placeholder {
+.kit .k-placeholder {
   min-height: 48px;
   border-radius: 12px;
   background: hsl(var(--muted));
-  animation: money-pulse 1.4s ease-in-out infinite;
+  animation: kit-pulse 1.4s ease-in-out infinite;
 }
-@keyframes money-pulse {
+@keyframes kit-pulse {
   50% {
     opacity: 0.5;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .money .k-placeholder {
+  .kit .k-placeholder {
     animation: none;
   }
+}
+.kit .k-btn.k-danger {
+  background: transparent;
+  color: var(--g-late);
+  border-color: var(--g-late);
+}
+.kit .k-textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.kit .k-seg-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kit .k-seg-scroll button {
+  white-space: nowrap;
+}
+.kit .k-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.kit .k-inline-form .k-input {
+  flex: 1 1 140px;
+  width: auto;
 }

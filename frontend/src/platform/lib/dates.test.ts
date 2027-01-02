@@ -12,7 +12,7 @@ import {
   shiftDays,
   shortDay,
   todayLocal,
-} from './dates';
+} from '@/platform/lib/dates';
 
 // The copies these helpers replace: ledger/food/travel/tasks/health counted
 // "today" from the browser's clock; Now from a named zone. The day maths of

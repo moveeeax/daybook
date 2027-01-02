@@ -204,6 +204,9 @@
   "health": {
     "enabled": "${HEALTH_ENABLED:-false}"
   },
+  "travel": {
+    "enabled": "${TRAVEL_ENABLED:-false}"
+  },
   "github": {
     "enabled": "${GITHUB_ENABLED:-false}",
     "client_id": "${GITHUB_CLIENT_ID:-}",

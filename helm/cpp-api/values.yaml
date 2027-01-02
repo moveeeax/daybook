@@ -248,6 +248,10 @@ notes:
 health:
   enabled: false
 
+# The travel section (modules/travel): trips, border crossings and documents. Off by default.
+travel:
+  enabled: false
+
 # The money section (modules/money). The LLM settings are the same in cpp-api and
 # cpp-worker; pass apiKey with --set. Example prompts: docs/money/.
 money:

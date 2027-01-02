@@ -1,5 +1,5 @@
 /** The POST bodies of the add form, as the form built them inline (pinned by bodies.test.ts). */
-import { isDay } from '@/modules/money/lib/dates';
+import { isDay } from '@/platform/lib/dates';
 
 export interface ManualInput {
   type: 'expense' | 'income';

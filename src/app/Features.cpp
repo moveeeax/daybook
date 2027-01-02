@@ -7,6 +7,7 @@
 #include "modules/health/Module.hpp"
 #include "modules/money/Module.hpp"
 #include "modules/notes/Module.hpp"
+#include "modules/travel/Module.hpp"
 
 namespace Features {
 
@@ -19,6 +20,7 @@ const std::vector<Platform::Feature>& all() {
         health(),
         github(),
         money(),
+        travel(),
     };
     return features;
 }

@@ -38,6 +38,7 @@
 #include "modules/health/api/MeasurementsController.hpp"
 #include "modules/money/api/MoneyController.hpp"
 #include "modules/notes/api/NotesController.hpp"
+#include "modules/travel/api/TravelController.hpp"
 #include "platform/http/Middleware.hpp"
 
 namespace Api {

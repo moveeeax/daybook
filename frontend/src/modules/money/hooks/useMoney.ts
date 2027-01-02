@@ -6,11 +6,11 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 
-import { useSaveEntity } from '@/modules/money/hooks/crud';
+import { useSaveEntity } from '@/platform/hooks/crud';
 import { useApiMutation } from '@/platform/hooks/useApiMutation';
 import { useBatchMutation } from '@/modules/money/hooks/useBatchMutation';
 import { useParseJob } from '@/modules/money/hooks/useParseJob';
-import { shiftDays } from '@/modules/money/lib/dates';
+import { shiftDays } from '@/platform/lib/dates';
 import { api } from '@/platform/lib/api/client';
 import { qk } from '@/modules/money/lib/queryKeys';
 import type { components } from '@/platform/lib/api/schema.gen';
