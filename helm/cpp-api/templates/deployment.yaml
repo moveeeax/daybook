@@ -244,6 +244,8 @@ spec:
             {{- end }}
             - name: HEALTH_ENABLED
               value: {{ .Values.health.enabled | quote }}
+            - name: TRAVEL_ENABLED
+              value: {{ .Values.travel.enabled | quote }}
             - name: MI_FITNESS_HTTP_TIMEOUT
               value: {{ .Values.mifit.httpTimeoutSeconds | quote }}
             - name: MI_FITNESS_SYNC_TYPE_TIMEOUT

@@ -221,6 +221,12 @@ For URL components: `REDIS_HOST`, `REDIS_PORT`.
 |---|---|---|---|---|
 | `NOTES_ENABLED` | `notes.enabled` | bool | `false` | Master switch for the notes module (private Markdown notes under `/api/v1/notes`). Switched-off routes answer 404 |
 
+## Travel
+
+| Env | Config path | Type | Default | Notes |
+|---|---|---|---|---|
+| `TRAVEL_ENABLED` | `travel.enabled` | bool | `false` | Master switch for the travel module (`/api/v1/travel`). Switched-off routes answer 404. API only |
+
 ## Money
 
 | Env | JSON key | Type | Default | Notes |
