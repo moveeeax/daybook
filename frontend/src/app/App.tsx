@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
 
 import { Layout } from '@/app/components/Layout';
-import { GlassShell } from '@/app/shell/GlassShell';
 import { ProtectedRoute } from '@/core/users/components/ProtectedRoute';
 import { NotFoundPage } from '@/app/pages/NotFound';
 import { Permission } from '@/core/users/lib/permissions';
@@ -67,16 +66,10 @@ function renderRoute(r: RouteEntry) {
 
 export default function App() {
   const routes = useAppRoutes();
-  const routesFor = (guard: RouteGuard): RouteEntry[] =>
-    routes.filter((r) => r.guard === guard && r.layout !== 'shell');
-  const shellRoutes = routes.filter((r) => r.layout === 'shell');
+  const routesFor = (guard: RouteGuard): RouteEntry[] => routes.filter((r) => r.guard === guard);
 
   return (
     <Routes>
-      <Route element={<RequireConfirmed />}>
-        <Route element={<GlassShell />}>{shellRoutes.map(renderRoute)}</Route>
-      </Route>
-
       <Route element={<Layout />}>
         {/* Public pages */}
         {routesFor('public').map(renderRoute)}

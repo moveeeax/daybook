@@ -1,110 +1,123 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { useNoteList } from '@/modules/notes/hooks/useNotes';
-import { noteDay, type Note } from '@/modules/notes/lib';
-import { Group, Num, Row } from '@/platform/kit';
+import { useNoteList, useSaveNote } from '@/modules/notes/hooks/useNotes';
+import { noteDay } from '@/modules/notes/lib';
+import { Alert, AlertDescription } from '@/platform/components/ui/alert';
+import { Button } from '@/platform/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/platform/components/ui/card';
+import { Input } from '@/platform/components/ui/input';
+import { apiErrorMessage } from '@/platform/lib/api/client';
 
-import { LoadError, NotesFrame, Placeholder } from './frame';
-import { NoteSheet } from './NoteSheet';
-
-function NoteRow({ n }: { n: Note }) {
+/** A title is enough to start a note; the rest is filled in on its page. */
+function NewNote() {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState('');
+  const save = useSaveNote(null, (n) => navigate(`/notes/${n.id}`));
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (title.trim()) save.mutate({ title: title.trim() });
+  };
   return (
-    <Row
-      dot="var(--g-ink-faint)"
-      title={
-        <Link to={`/notes/${n.id}`} className="k-row-link" data-num-ok>
-          {n.title}
-        </Link>
-      }
-      sub={
-        <span data-num-ok>
-          {[noteDay(n).day, n.topic, n.tags.join(', ')].filter(Boolean).join(' · ')}
-        </span>
-      }
-    />
+    <div className="space-y-2">
+      <form className="flex gap-2" onSubmit={submit}>
+        <Input
+          aria-label="Title of a new note"
+          placeholder="Title of a new note"
+          maxLength={200}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <Button type="submit" disabled={!title.trim() || save.isPending}>
+          {save.isPending ? 'Creating…' : 'Add'}
+        </Button>
+      </form>
+      {save.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {save.error}
+        </p>
+      )}
+    </div>
   );
 }
 
-/** The notes by their day, newest first (the day a note is about when set): search, topic chips, grouped by month. */
+/** The notes, newest first: search, topic filter, a title and a date per row. */
 export function NotesPage() {
   const [q, setQ] = useState('');
   const [topic, setTopic] = useState('');
-  const [adding, setAdding] = useState(false);
   const notes = useNoteList({ q: q.trim(), topic });
-  const data = notes.data;
-  const months = new Map<string, Note[]>();
-  for (const n of data?.data ?? []) {
-    const m = noteDay(n).month;
-    months.set(m, [...(months.get(m) ?? []), n]);
-  }
+  const topics = notes.data?.topics ?? [];
+  const rows = notes.data?.data ?? [];
   return (
-    <NotesFrame
-      headline={
-        <>
-          <Num>{data?.total ?? 0}</Num> {data?.total === 1 ? 'note' : 'notes'}
-        </>
-      }
-      sub="private for now"
-      tools={
-        <>
-          <input
-            className="k-input k-search"
+    <div className="container mx-auto py-8 max-w-3xl">
+      <Card>
+        <CardHeader>
+          <CardTitle>Notes</CardTitle>
+          <CardDescription>Private notes in Markdown.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <NewNote />
+          <Input
             type="search"
             aria-label="Search notes"
             placeholder="Search notes"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
-          {(data?.topics.length ?? 0) > 0 && (
-            <div className="k-seg k-seg-scroll" role="group" aria-label="Topic">
-              <button
-                type="button"
-                aria-pressed={topic === ''}
-                className={topic === '' ? 'k-seg-on' : undefined}
-                onClick={() => setTopic('')}
-              >
-                All
-              </button>
-              {data!.topics.map((t) => (
-                <button
-                  key={t.topic}
+          {topics.length > 0 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Topic">
+              {['', ...topics.map((t) => t.topic ?? '')].map((t) => (
+                <Button
+                  key={t}
                   type="button"
-                  aria-pressed={topic === t.topic}
-                  className={topic === t.topic ? 'k-seg-on' : undefined}
-                  onClick={() => setTopic(topic === t.topic ? '' : (t.topic ?? ''))}
-                  data-num-ok
+                  size="sm"
+                  variant={topic === t ? 'default' : 'outline'}
+                  aria-pressed={topic === t}
+                  onClick={() => setTopic(t)}
                 >
-                  {t.topic}
-                </button>
+                  {t || 'All'}
+                </Button>
               ))}
             </div>
           )}
-          <span className="k-grow" />
-          <button type="button" className="k-btn k-solid" onClick={() => setAdding(true)}>
-            New note
-          </button>
-        </>
-      }
-    >
-      {notes.isPending ? (
-        <Placeholder />
-      ) : notes.isError ? (
-        <LoadError error={notes.error} onRetry={() => void notes.refetch()} />
-      ) : (data?.data.length ?? 0) === 0 ? (
-        <p className="k-empty">
-          {q || topic ? 'No note matches.' : 'No notes yet. They stay private for now.'}
-        </p>
-      ) : (
-        [...months.entries()].map(([month, list]) => (
-          <Group key={month} label={month}>
-            {list.map((n) => (
-              <NoteRow key={n.id} n={n} />
-            ))}
-          </Group>
-        ))
-      )}
-      {adding && <NoteSheet onClose={() => setAdding(false)} />}
-    </NotesFrame>
+          {notes.isPending ? (
+            <p className="text-sm text-muted-foreground">Loading…</p>
+          ) : notes.isError ? (
+            <Alert variant="destructive">
+              <AlertDescription className="flex items-center justify-between gap-2">
+                {apiErrorMessage(notes.error)}
+                <Button size="sm" variant="outline" onClick={() => void notes.refetch()}>
+                  Retry
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {q || topic ? 'No note matches.' : 'No notes yet.'}
+            </p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {rows.map((n) => (
+                <li key={n.id}>
+                  <Link
+                    to={`/notes/${n.id}`}
+                    className="flex items-baseline justify-between gap-4 rounded py-3 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="min-w-0 break-words text-sm font-medium">{n.title}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{noteDay(n)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
