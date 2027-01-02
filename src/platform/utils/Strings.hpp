@@ -67,4 +67,11 @@ std::unordered_set<std::string> merge_csv_sets(const std::string& base_csv, cons
 /// PII in logs is inherited by every fork by default.
 std::string mask_email(const std::string& email);
 
+/// RFC 3986 percent-encoding: every byte outside ALPHA DIGIT - _ . ~ becomes
+/// %XX; with @p keep_slash a '/' stays as it is.
+std::string percent_encode(std::string_view s, bool keep_slash = false);
+
+/// @p s with ASCII 'A'-'Z' lowered, every other byte kept, whatever the locale.
+std::string ascii_lower(std::string_view s);
+
 }  // namespace Utils::Strings

@@ -9,9 +9,11 @@ import {
   CardTitle,
 } from '@/platform/components/ui/card';
 import { useMe } from '@/core/users/hooks/useMe';
+import { useModules } from '@/platform/lib/module';
 
 export function ProfilePage() {
   const user = useMe().data ?? null;
+  const modules = useModules();
   if (!user) return null;
   return (
     <div className="container mx-auto max-w-2xl py-8 space-y-6">
@@ -43,6 +45,7 @@ export function ProfilePage() {
           <Link to="/account/change-email">Change email</Link>
         </Button>
       </div>
+      {modules.map(({ name, AccountSection }) => AccountSection && <AccountSection key={name} />)}
     </div>
   );
 }

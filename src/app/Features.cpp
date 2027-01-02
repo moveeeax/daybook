@@ -3,6 +3,7 @@
 #include "core/account/Module.hpp"
 #include "core/auth/Module.hpp"
 #include "core/users/Module.hpp"
+#include "modules/health/Module.hpp"
 #include "modules/notes/Module.hpp"
 
 namespace Features {
@@ -13,6 +14,7 @@ const std::vector<Platform::Feature>& all() {
         auth(),
         account(),
         notes(),
+        health(),
     };
     return features;
 }

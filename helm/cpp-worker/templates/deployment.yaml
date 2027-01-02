@@ -130,6 +130,19 @@ spec:
             # Worker
             - name: WORKER_ID
               value: {{ .Values.worker.id | quote }}
+            - name: HEALTH_ENABLED
+              value: {{ .Values.health.enabled | quote }}
+            - name: MI_FITNESS_HTTP_TIMEOUT
+              value: {{ .Values.mifit.httpTimeoutSeconds | quote }}
+            - name: MI_FITNESS_SYNC_TYPE_TIMEOUT
+              value: {{ .Values.mifit.syncTypeTimeoutSeconds | quote }}
+            {{- if .Values.mifit.tokenKey }}
+            - name: MI_FITNESS_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cpp-worker.fullname" . }}
+                  key: mi-token-key
+            {{- end }}
             - name: WORKER_TYPES
               value: {{ .Values.worker.types | quote }}
             - name: WORKER_CONCURRENCY

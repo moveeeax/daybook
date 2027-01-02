@@ -26,6 +26,10 @@ useDefault = true
 [allowlist]
 description = "Known non-secret placeholders (docs + test fixtures)"
 regexes = [
+  # The fixed key patterns of the Mi crypto test vectors
+  # (tests/modules/health/fixtures): 32 bytes of 0x01, and 0x00..0x1f.
+  '''AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=''',
+  '''AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=''',
   # README quickstart: curl -H 'Authorization: Bearer dev-secret-123'.
   # A documented dev bearer token; still in history.
   '''dev-secret-123''',

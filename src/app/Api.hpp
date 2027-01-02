@@ -33,6 +33,8 @@
 #include "core/admin/api/AuditController.hpp"
 #include "core/admin/api/JobsController.hpp"
 #include "core/auth/api/AuthController.hpp"
+#include "modules/health/api/HealthDataController.hpp"
+#include "modules/health/api/MeasurementsController.hpp"
 #include "modules/notes/api/NotesController.hpp"
 #include "platform/http/Middleware.hpp"
 

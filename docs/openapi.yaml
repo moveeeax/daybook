@@ -52,6 +52,76 @@ components:
         pattern: '^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$'
 
   schemas:
+    TapeMeasurementInput:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        waist_cm: { type: number, nullable: true }
+        chest_cm: { type: number, nullable: true }
+        hips_cm: { type: number, nullable: true }
+        neck_cm: { type: number, nullable: true }
+        arm_cm: { type: number, nullable: true }
+        thigh_cm: { type: number, nullable: true }
+        note: { type: string, maxLength: 500 }
+    TapeMeasurement:
+      type: object
+      required: [id, date, note]
+      properties:
+        id: { type: string }
+        date: { type: string, format: date }
+        waist_cm: { type: number, nullable: true }
+        chest_cm: { type: number, nullable: true }
+        hips_cm: { type: number, nullable: true }
+        neck_cm: { type: number, nullable: true }
+        arm_cm: { type: number, nullable: true }
+        thigh_cm: { type: number, nullable: true }
+        note: { type: string }
+        created_at: { type: string }
+        updated_at: { type: string }
+    MiAccountStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [none, ok, reauth_required] }
+        account: { type: string, description: The Xiaomi id, masked }
+        region: { type: string }
+        region_detected: { type: boolean }
+        linked_at: { type: string }
+        last_ok_at: { type: string, nullable: true }
+        last_error: { type: string, nullable: true }
+        last_sync:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            status: { type: string }
+            finished_at: { type: string }
+    MiLinkStart:
+      type: object
+      required: [link_id, qr_png_base64, confirm_url, expires_in_seconds]
+      properties:
+        link_id: { type: string }
+        qr_png_base64: { type: string }
+        confirm_url: { type: string }
+        expires_in_seconds: { type: integer }
+    MiLinkStep:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, enum: [pending, linked, failed] }
+        error: { type: string }
+    MiSyncRun:
+      type: object
+      required: [id, status, result]
+      properties:
+        id: { type: integer }
+        status: { type: string, enum: [queued, running, succeeded, failed, interrupted, skipped] }
+        started_at: { type: string }
+        finished_at: { type: string, nullable: true }
+        requested_start: { type: string, nullable: true }
+        requested_end: { type: string, nullable: true }
+        data_types: { type: array, items: { type: string } }
+        result: { type: object, additionalProperties: true }
     Note:
       type: object
       required: [id, slug, title, summary, status, topic, tags, date, project_id, task_id, project_title, project_kind, deal_id, deal_title, published_at, created_at, updated_at]
@@ -309,6 +379,354 @@ components:
 
 
 paths:
+  /api/v1/health/account:
+    get:
+      summary: The caller's Mi account link
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: The link, or status none
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MiAccountStatus' }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled }
+    patch:
+      summary: Choose the region of the linked account
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [region]
+              properties:
+                region: { type: string, enum: [ru, cn, de, i2, sg, us] }
+      responses:
+        '200':
+          description: The link
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MiAccountStatus' }
+        '400': { description: 'invalid_body or unknown_region' }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled or nothing linked }
+    delete:
+      summary: Unlink the Mi account, optionally deleting its data
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                delete_data: { type: boolean }
+      responses:
+        '200': { description: Unlinked }
+        '400': { description: invalid_body }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled or nothing linked }
+        '409': { description: sync_in_progress }
+  /api/v1/health/account/link:
+    post:
+      summary: Start a Xiaomi QR sign-in
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '201':
+          description: The QR to scan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MiLinkStart' }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled }
+        '429': { description: Too many attempts }
+        '503': { description: 'not_configured or upstream_unavailable' }
+  /api/v1/health/account/link/{link_id}:
+    parameters:
+      - { name: link_id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: One step of waiting for the confirmation
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: pending, linked or failed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MiLinkStep' }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled, or no such attempt }
+  /api/v1/health/account/detect-region:
+    post:
+      summary: Find the region of the linked account again
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: The link
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MiAccountStatus' }
+        '404': { description: Nothing linked }
+        '409': { description: sync_in_progress }
+        '503': { description: Xiaomi unavailable or not configured }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+  /api/v1/health/probe:
+    get:
+      summary: Check that Xiaomi answers for the linked account
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Step records of the days
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: 
+                    type: object
+                    required: [account, region, records]
+                    properties:
+                      account: { type: string }
+                      region: { type: string }
+                      records: { type: integer }
+        '400': { description: invalid_range }
+        '404': { description: Nothing linked }
+        '409': { description: sync_in_progress }
+        '503': { description: Xiaomi unavailable or not configured }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+  /api/v1/health/data/{type}:
+    get:
+      summary: Rows of one data type over at most 366 days, as JSON or CSV
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [daily_activity, sleep, heart_rate, stress, spo2, body_measurements, workouts, abnormal_heart_beat]
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: format, in: query, schema: { type: string, enum: [json, csv] } }
+      responses:
+        '200':
+          description: Rows, oldest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: array, items: { type: object, additionalProperties: true } }
+        '400': { description: 'invalid_range or invalid_format' }
+        '404': { description: Module disabled or unknown type }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+  /api/v1/health/coverage:
+    get:
+      summary: Stored span and count per data type
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: By type
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: 
+                    type: object
+                    additionalProperties:
+                      type: object
+                      required: [records]
+                      properties:
+                        first_date: { type: string, nullable: true }
+                        last_date: { type: string, nullable: true }
+                        records: { type: integer }
+                        last_sync_at: { type: string, nullable: true }
+        '404': { description: Module disabled }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+  /api/v1/health/measurements:
+    get:
+      summary: Girths measured by hand, newest first
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: Measurements
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, total]
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/TapeMeasurement' } }
+                  total: { type: integer }
+        '400': { description: invalid_query }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+    post:
+      summary: Add a measurement
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TapeMeasurementInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/TapeMeasurement' }
+        '400': { description: Validation failed }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+  /api/v1/health/measurements/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      summary: Edit a measurement; a null girth is cleared
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TapeMeasurementInput' }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/TapeMeasurement' }
+        '400': { description: Validation failed }
+        '404': { description: No such measurement }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+    delete:
+      summary: Delete a measurement
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '204': { description: Deleted }
+        '404': { description: No such measurement }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+  /api/v1/health/sync:
+    post:
+      summary: Queue a sync of the last days of the linked account
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, to]
+              properties:
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+                data_types: { type: array, items: { type: string } }
+      responses:
+        '202':
+          description: Queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [run_id, status]
+                    properties:
+                      run_id: { type: integer }
+                      status: { type: string }
+        '400': { description: 'invalid_body, invalid_range or invalid_data_types' }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled }
+        '409': { description: not_linked }
+        '503': { description: queue_unavailable }
+  /api/v1/health/sync/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: One sync run of the linked account
+      tags: [health]
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: The run
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/MiSyncRun' }
+        '400': { description: invalid_id }
+        '401': { description: Not authenticated }
+        '403': { description: 'The role has no Health permission' }
+        '404': { description: Module disabled, or no such run }
   /api/v1/notes:
     get:
       summary: The caller's notes, newest first, with the topics and tags in use

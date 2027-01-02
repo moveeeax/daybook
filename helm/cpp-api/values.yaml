@@ -244,6 +244,19 @@ notes:
   enabled: false
 
 # ---------------------------------------------------------------
+# Health section (modules/health): band data and Mi Fitness sync. Off by default.
+health:
+  enabled: false
+
+# Mi Fitness sync of the health section. tokenKey: base64 of 32 random bytes,
+# the same in cpp-api and cpp-worker; pass it with --set.
+mifit:
+  httpTimeoutSeconds: 120
+  syncTypeTimeoutSeconds: 1800
+  tokenKey: ""
+  syncScheduleHours: 0
+
+# ---------------------------------------------------------------
 # Rate limiting — Redis-backed throttle applied by the middleware chain
 # (notably on /api/auth/login). The C++ code defaults RATE_LIMIT_ENABLED to
 # FALSE, so this MUST be set true in prod or every pod runs unthrottled.
