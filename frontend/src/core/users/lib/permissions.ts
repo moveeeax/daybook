@@ -2,16 +2,12 @@
  * Permission bit catalogue — THE frontend mirror of Domain::Permission::k*
  * in src/core/users/domain/Role.hpp on the backend. Single source: the Permission
  * constants and the admin Roles page checkbox list are both derived from
- * here. Add a row when the C++ side carves out a new bit.
+ * here. Add a row when the C++ side carves out a new bit. A module's bits are
+ * not listed here: its FrontModule declares them.
  */
 
 import type { User } from '@/platform/lib/api/types';
-
-export interface PermissionBit {
-  bit: number;
-  label: string;
-  hint?: string;
-}
+import type { PermissionBit } from '@/platform/lib/module';
 
 export const PERMISSION_BITS: PermissionBit[] = [
   { bit: 0x01, label: 'General', hint: 'Baseline access for any signed-in user' },

@@ -1,0 +1,1 @@
+Modules can declare their own role permissions, shown on the Roles page. Notes now need the `Notes` permission; a migration grants it to every existing role, and new roles get it only when it is ticked.

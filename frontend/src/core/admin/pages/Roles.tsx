@@ -14,6 +14,7 @@ import { useErrorToast } from '@/platform/hooks/useErrorToast';
 import { api } from '@/platform/lib/api/client';
 import { qk } from '@/platform/lib/api/queryKeys';
 import type { Role } from '@/platform/lib/api/types';
+import { useModules } from '@/platform/lib/module';
 import { PERMISSION_BITS, Permission } from '@/core/users/lib/permissions';
 
 const ADMIN_ALL_BITS = Permission.Administer;
@@ -102,7 +103,7 @@ export function AdminRolesPage() {
         <div>
           <h1 className="text-3xl font-bold">Roles</h1>
           <p className="text-sm text-muted-foreground">
-            Permission bits map to <code>Domain::Permission::k*</code> on the backend.
+            A role is a set of permissions. Administrators have all of them.
           </p>
         </div>
         <div className="flex gap-2">
@@ -180,6 +181,8 @@ interface RoleFormCardProps {
 }
 
 function RoleFormCard({ title, initial, submitting, onSubmit, onCancel }: RoleFormCardProps) {
+  const modules = useModules();
+  const bits = [...PERMISSION_BITS, ...modules.flatMap((m) => m.permissions ?? [])];
   const [name, setName] = useState(initial.name);
   const [perms, setPerms] = useState(initial.permissions);
   const [isDefault, setIsDefault] = useState(initial.is_default);
@@ -235,7 +238,7 @@ function RoleFormCard({ title, initial, submitting, onSubmit, onCancel }: RoleFo
                 the opacity here as a visual cue, not pointer-events-none
                 (which would leave focusable controls silently inert). */}
             <div className={`grid grid-cols-2 gap-2 ${adminAll ? 'opacity-50' : ''}`}>
-              {PERMISSION_BITS.map((p) => (
+              {bits.map((p) => (
                 <label key={p.bit} className="flex items-start gap-2 text-sm">
                   <input
                     type="checkbox"

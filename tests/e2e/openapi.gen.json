@@ -439,7 +439,7 @@
      },
      "permissions": {
       "type": "integer",
-      "description": "Bitmask — Domain::Permission::k*"
+      "description": "Bitmask — Domain::Permission::k* and the modules' Permission.hpp"
      },
      "is_default": {
       "type": "boolean"
@@ -887,6 +887,9 @@
      "401": {
       "description": "Not authenticated"
      },
+     "403": {
+      "description": "The role has no notes permission"
+     },
      "404": {
       "description": "Notes module disabled"
      }
@@ -936,6 +939,9 @@
      },
      "401": {
       "description": "Not authenticated"
+     },
+     "403": {
+      "description": "The role has no notes permission"
      },
      "404": {
       "description": "Notes module disabled"
@@ -990,6 +996,9 @@
      "401": {
       "description": "Not authenticated"
      },
+     "403": {
+      "description": "The role has no notes permission"
+     },
      "404": {
       "description": "Notes module disabled, or not the caller's note"
      }
@@ -1040,6 +1049,9 @@
      "401": {
       "description": "Not authenticated"
      },
+     "403": {
+      "description": "The role has no notes permission"
+     },
      "404": {
       "description": "Notes module disabled, or not the caller's note"
      },
@@ -1064,6 +1076,9 @@
      },
      "401": {
       "description": "Not authenticated"
+     },
+     "403": {
+      "description": "The role has no notes permission"
      },
      "404": {
       "description": "Notes module disabled, or not the caller's note"
@@ -2683,7 +2698,7 @@
  "x-generated": {
   "by": "scripts/gates openapi-json",
   "source": "docs/openapi.yaml",
-  "source_bytes": 39826,
-  "source_fnv1a64": "249b0d445f7bd1ed"
+  "source_bytes": 40193,
+  "source_fnv1a64": "317475fb89fbb6a9"
  }
 }
