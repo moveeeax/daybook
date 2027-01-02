@@ -221,6 +221,18 @@ For URL components: `REDIS_HOST`, `REDIS_PORT`.
 |---|---|---|---|---|
 | `NOTES_ENABLED` | `notes.enabled` | bool | `false` | Master switch for the notes module (private Markdown notes under `/api/v1/notes`). Switched-off routes answer 404 |
 
+## Mi Fitness sync
+
+| Env | JSON key | Type | Default | Notes |
+|---|---|---|---|---|
+| `HEALTH_ENABLED` | `health.enabled` | bool | `false` | Master switch for the health module (`/api/v1/health`). Switched-off routes answer 404. The worker needs it too, and `mifit_sync` in `WORKER_TYPES` |
+| `MI_FITNESS_TOKEN_KEY` | `mifit.token_key` | string | `""` | Base64 of the 32-byte key that seals the Xiaomi passToken in Postgres; the same on API and worker. Empty: linking answers 503 `not_configured`. Never log or commit it |
+| `MI_FITNESS_HTTP_TIMEOUT` | `mifit.http_timeout_seconds` | int | `20` | Budget of one request to Xiaomi |
+| `MI_FITNESS_CHUNK_DAYS` | `mifit.sync_chunk_days` | int | `7` | Width of one sync window in days |
+| `MI_FITNESS_SYNC_TYPE_TIMEOUT` | `mifit.sync_type_timeout_seconds` | int | `180` | Time budget per data type, checked between chunks |
+| `MI_FITNESS_SYNC_SCHEDULE_HOURS` | `mifit.sync_schedule_hours` | int | `0` | Recurring sync period in hours (API pod). `0` disables it |
+| `MI_FITNESS_SYNC_WINDOW_DAYS` | `mifit.sync_window_days` | int | `2` | Days a scheduled sync and the first sync after linking cover |
+
 ## Mail (SMTP)
 
 | Env | JSON key | Type | Default | Notes |

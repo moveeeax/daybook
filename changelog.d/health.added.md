@@ -1,0 +1,1 @@
+Health section (module `health`, off by default): band data charts and tables, CSV export, girth measurements, and Mi Fitness sync with QR linking on `/account`. Needs `HEALTH_ENABLED`, `MI_FITNESS_TOKEN_KEY` and `mifit_sync` in `WORKER_TYPES`.

@@ -195,6 +195,21 @@ spec:
               value: {{ .Values.jobs.maxRetries | quote }}
             - name: NOTES_ENABLED
               value: {{ .Values.notes.enabled | quote }}
+            - name: HEALTH_ENABLED
+              value: {{ .Values.health.enabled | quote }}
+            - name: MI_FITNESS_HTTP_TIMEOUT
+              value: {{ .Values.mifit.httpTimeoutSeconds | quote }}
+            - name: MI_FITNESS_SYNC_TYPE_TIMEOUT
+              value: {{ .Values.mifit.syncTypeTimeoutSeconds | quote }}
+            - name: MI_FITNESS_SYNC_SCHEDULE_HOURS
+              value: {{ .Values.mifit.syncScheduleHours | quote }}
+            {{- if .Values.mifit.tokenKey }}
+            - name: MI_FITNESS_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cpp-api.fullname" . }}
+                  key: mi-token-key
+            {{- end }}
             # Rate limiting — code defaults RATE_LIMIT_ENABLED to false, so a
             # prod pod without this runs /api/auth/login unthrottled. Inject
             # explicitly. fail_open=true means Redis outages don't block traffic.
