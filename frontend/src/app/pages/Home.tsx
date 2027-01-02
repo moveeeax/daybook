@@ -15,7 +15,7 @@ export function HomePage() {
   const user = useMe().data ?? null;
   const registrationOpen = useRegistrationOpen();
   return (
-    <div className="container mx-auto py-8 max-w-3xl space-y-6">
+    <div className="container mx-auto py-8 space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>

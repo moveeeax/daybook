@@ -167,3 +167,42 @@ export function formatMinutes(minutes: number): string {
   const m = Math.round(minutes);
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 }
+
+/** The period of the same length that ends the day before `range`. */
+export function previousRange({ from, to }: DateRange): DateRange {
+  const length = daysInRange({ from, to }).length;
+  return { from: shiftDays(from, -length), to: shiftDays(from, -1) };
+}
+
+/** Longer periods are drawn as weekly means: daily marks would be a pixel wide. */
+export const WEEKLY_FROM = 120;
+
+export function weekly(
+  days: string[],
+  series: (number | null)[][],
+): { days: string[]; series: (number | null)[][] } {
+  const starts = days.map((_, i) => i).filter((i) => i % 7 === 0);
+  return {
+    days: starts.map((i) => days[i]),
+    series: series.map((data) => starts.map((i) => mean(data.slice(i, i + 7)).value)),
+  };
+}
+
+/** Round gridline values that cover min..max, about `count` of them. */
+export function niceTicks(min: number, max: number, count = 4): number[] {
+  const raw = (max - min || 1) / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = power * ([1, 2, 2.5, 5, 10].find((m) => m * power >= raw) ?? 10);
+  const first = Math.floor(min / step) * step;
+  const ticks = [first];
+  while (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + step);
+  return ticks;
+}
+
+/** "Dec 4" for 2026-12-04. */
+export const shortDay = (day: string): string =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });

@@ -8,7 +8,7 @@ import {
 
 export function AboutPage() {
   return (
-    <div className="container mx-auto py-8 max-w-3xl">
+    <div className="container mx-auto py-8">
       <Card>
         <CardHeader>
           <CardTitle>About</CardTitle>

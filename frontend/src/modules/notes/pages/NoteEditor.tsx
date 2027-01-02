@@ -46,7 +46,7 @@ export function NoteEditor({
 
   return (
     <>
-      <div className="flex items-center gap-3 px-4 py-2">
+      <div className="flex min-h-14 items-center gap-3 border-b px-4 py-2">
         <Button asChild variant="ghost" size="sm" className="md:hidden">
           <Link to="/notes">
             <ArrowLeft className="mr-1 h-4 w-4" />
@@ -77,7 +77,7 @@ export function NoteEditor({
           </Menu.Portal>
         </Menu.Root>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-16 sm:px-8">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-16 pt-6 sm:px-8">
         <div className="mx-auto flex max-w-3xl flex-col gap-3">
           <TitleField value={d.title} onChange={(v) => set('title', v)} />
           <Properties draft={d} topics={topics} tags={tags} onChange={set} />

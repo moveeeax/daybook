@@ -1,15 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Watch } from 'lucide-react';
 
+import { Badge, SettingsSection } from '@/platform/components/Settings';
 import { Alert, AlertDescription } from '@/platform/components/ui/alert';
 import { Button } from '@/platform/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/platform/components/ui/card';
 import { apiErrorMessage } from '@/platform/lib/api/client';
 import { useMe } from '@/core/users/hooks/useMe';
 import { userCan } from '@/core/users/lib/permissions';
@@ -29,13 +24,21 @@ import {
 } from '@/modules/health/lib/mi';
 
 const when = (iso: string | null | undefined): string =>
-  iso ? new Date(iso).toLocaleString() : 'never';
+  iso
+    ? new Date(iso).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '–';
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <span className="text-muted-foreground">{label}: </span>
-      {value}
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm font-medium">{value}</dd>
     </div>
   );
 }
@@ -92,54 +95,52 @@ function Linked({ status }: { status: MiStatus }) {
   const unlink = useUnlinkMi(() => setConfirming(false));
 
   return (
-    <div className="space-y-4 text-sm">
-      <div className="space-y-1">
-        <Fact label="Account" value={status.account ?? '–'} />
-        <Fact label="Linked" value={when(status.linked_at)} />
+    <div className="divide-y text-sm">
+      <dl className="grid gap-4 p-5 sm:grid-cols-3">
+        <Fact label="Mi account" value={status.account ?? '–'} />
         <Fact
-          label="Last sync"
-          value={
-            status.last_sync
-              ? `${status.last_sync.status}, ${when(status.last_sync.finished_at)}`
-              : 'none yet'
-          }
+          label={status.last_sync?.status === 'failed' ? 'Last sync failed' : 'Last sync'}
+          value={status.last_sync ? when(status.last_sync.finished_at) : 'None yet'}
         />
-      </div>
+        <Fact label="Linked since" value={when(status.linked_at)} />
+      </dl>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor="mi-region">Region</label>
-        <select
-          id="mi-region"
-          value={status.region ?? 'cn'}
-          disabled={setRegion.isPending}
-          onChange={(e) => setRegion.mutate(e.target.value)}
-          className="h-9 rounded-md border border-input bg-background px-2"
-        >
-          {REGIONS.map((r) => (
-            <option key={r.value} value={r.value}>
-              {r.label}
-            </option>
-          ))}
-        </select>
-        {status.region_detected === false && (
-          <>
-            <span className="text-muted-foreground">No data found yet: check the region.</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+        <div>
+          <label htmlFor="mi-region" className="font-medium">
+            Region
+          </label>
+          <p className="text-muted-foreground">
+            {status.region_detected === false
+              ? 'No data found yet: check the region.'
+              : 'The Xiaomi server that keeps your data.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {status.region_detected === false && (
             <Button variant="outline" disabled={detect.isPending} onClick={() => detect.mutate()}>
               Detect again
             </Button>
-          </>
-        )}
+          )}
+          <select
+            id="mi-region"
+            value={status.region ?? 'cn'}
+            disabled={setRegion.isPending}
+            onChange={(e) => setRegion.mutate(e.target.value)}
+            className="h-10 rounded-md border border-input bg-background px-3"
+          >
+            {REGIONS.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <p>
-        <Link to="/health" className="text-primary underline">
-          Open Health
-        </Link>{' '}
-        for the charts and a manual sync.
-      </p>
-
       {confirming ? (
-        <div className="space-y-2 rounded-md border p-4">
+        <div className="space-y-3 bg-muted/40 p-5">
+          <p className="font-medium">Unlink this Mi account?</p>
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -148,9 +149,9 @@ function Linked({ status }: { status: MiStatus }) {
             />
             Also delete the data synced from this account
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
-              variant={deleteData ? 'destructive' : 'default'}
+              variant="destructive"
               disabled={unlink.isPending}
               onClick={() => unlink.mutate(deleteData)}
             >
@@ -162,12 +163,21 @@ function Linked({ status }: { status: MiStatus }) {
           </div>
         </div>
       ) : (
-        <Button variant="outline" onClick={() => setConfirming(true)}>
-          Unlink
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <Button variant="outline" asChild>
+            <Link to="/health">Open Health</Link>
+          </Button>
+          <Button variant="ghost" className="text-destructive" onClick={() => setConfirming(true)}>
+            Unlink
+          </Button>
+        </div>
       )}
 
-      <Failure message={detect.error ?? setRegion.error ?? unlink.error} />
+      {(detect.error ?? setRegion.error ?? unlink.error) && (
+        <div className="p-5">
+          <Failure message={detect.error ?? setRegion.error ?? unlink.error} />
+        </div>
+      )}
     </div>
   );
 }
@@ -188,42 +198,64 @@ export function MiAccountCard() {
     </Button>
   );
 
+  const badge =
+    status?.status === 'ok' ? (
+      <Badge tone="good">Connected</Badge>
+    ) : status?.status === 'reauth_required' ? (
+      <Badge tone="warning">Sign-in expired</Badge>
+    ) : status ? (
+      <Badge>Not linked</Badge>
+    ) : null;
+  const failure = account.error ? apiErrorMessage(account.error) : link.start.error;
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Mi Fitness</CardTitle>
-        <CardDescription>
-          Sync steps, sleep, heart rate and weight from your Xiaomi account.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Failure message={account.error ? apiErrorMessage(account.error) : link.start.error} />
-        {link.failure !== null && (
-          <Failure
-            message={link.failure === 'expired' ? 'The code expired.' : linkErrorText(link.failure)}
-          />
-        )}
-        {link.attempt ? (
+    <SettingsSection title="Connected services" description="Where Daybook takes your data from.">
+      <div className="flex flex-wrap items-center gap-4 p-5">
+        <span className="rounded-md bg-muted p-2 text-muted-foreground">
+          <Watch className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-medium">Mi Fitness</h3>
+          <p className="text-sm text-muted-foreground">
+            Steps, sleep, heart rate and weight from your Xiaomi account.
+          </p>
+        </div>
+        {badge}
+      </div>
+      {(failure || link.failure !== null) && (
+        <div className="space-y-2 p-5">
+          <Failure message={failure} />
+          {link.failure !== null && (
+            <Failure
+              message={
+                link.failure === 'expired' ? 'The code expired.' : linkErrorText(link.failure)
+              }
+            />
+          )}
+        </div>
+      )}
+      {link.attempt ? (
+        <div className="p-5">
           <Waiting attempt={link.attempt} onCancel={link.cancel} />
-        ) : status?.status === 'ok' ? (
-          <Linked status={status} />
-        ) : status?.status === 'reauth_required' ? (
-          <>
-            <p className="text-sm">
-              Xiaomi no longer accepts the saved sign-in of {status.account}. Link it again to
-              resume syncing.
-            </p>
-            {startButton('Link again')}
-          </>
-        ) : status?.status === 'none' ? (
-          <>
-            <p className="text-sm text-muted-foreground">
-              You confirm the sign-in in a Xiaomi app; your Xiaomi password is never entered here.
-            </p>
-            {startButton('Link Mi account')}
-          </>
-        ) : null}
-      </CardContent>
-    </Card>
+        </div>
+      ) : status?.status === 'ok' ? (
+        <Linked status={status} />
+      ) : status?.status === 'reauth_required' ? (
+        <div className="space-y-3 p-5">
+          <p className="text-sm">
+            Xiaomi no longer accepts the saved sign-in of {status.account}. Link it again to resume
+            syncing.
+          </p>
+          {startButton('Link again')}
+        </div>
+      ) : status?.status === 'none' ? (
+        <div className="space-y-3 p-5">
+          <p className="text-sm text-muted-foreground">
+            You confirm the sign-in in a Xiaomi app; your Xiaomi password is never entered here.
+          </p>
+          {startButton('Link Mi account')}
+        </div>
+      ) : null}
+    </SettingsSection>
   );
 }
