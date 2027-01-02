@@ -1,25 +1,22 @@
 export type * from './types';
 export * from './draft';
 
-/** "otel, tracing , otel" → ["otel", "tracing"]: trimmed, no empties, no repeats. */
-export function tagsFrom(text: string): string[] {
-  const out: string[] = [];
-  for (const t of text.split(',')) {
-    const tag = t.trim();
-    if (tag && !out.includes(tag)) out.push(tag);
-  }
-  return out;
+/** The day a note is about when set (the list sorts by it), else the day it was written. */
+function dayFor(n: { date?: string | null; created_at: string }) {
+  return {
+    at: new Date(n.date ? `${n.date}T00:00:00Z` : n.created_at),
+    timeZone: n.date ? 'UTC' : undefined,
+  };
 }
 
-/**
- * The day a note's row shows: the day it is about when set (the list sorts by
- * it), else the day it was written, read in the browser's zone.
- */
+/** "Dec 20" for a row of the list. */
 export function noteDay(n: { date?: string | null; created_at: string }): string {
-  return new Date(n.date ? `${n.date}T00:00:00Z` : n.created_at).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: n.date ? 'UTC' : undefined,
-  });
+  const { at, timeZone } = dayFor(n);
+  return at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone });
+}
+
+/** "December 2026", the heading of a group of rows. */
+export function noteMonth(n: { date?: string | null; created_at: string }): string {
+  const { at, timeZone } = dayFor(n);
+  return at.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone });
 }

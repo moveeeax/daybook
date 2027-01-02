@@ -4,9 +4,8 @@ import { commonmarkLanguage, markdownKeymap } from '@codemirror/lang-markdown';
 import { Annotation, EditorState } from '@codemirror/state';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 
+import { toggleMark } from '@/modules/notes/lib/format';
 import { livePreview } from '@/modules/notes/lib/livePreview';
-
-import './notes.css';
 
 /** Marks a change that came from the page, so that it is not reported back. */
 const external = Annotation.define<boolean>();
@@ -15,13 +14,16 @@ const external = Annotation.define<boolean>();
 export function MarkdownEditor({
   value,
   onChange,
+  autoFocus = false,
 }: {
   value: string;
+  autoFocus?: boolean;
   onChange: (value: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const initial = useRef(value);
+  const focus = useRef(autoFocus);
   const changed = useRef(onChange);
   useEffect(() => {
     changed.current = onChange;
@@ -36,6 +38,10 @@ export function MarkdownEditor({
           history(),
           // The language alone: markdown() would pull in the HTML, CSS and JS parsers.
           commonmarkLanguage,
+          keymap.of([
+            { key: 'Mod-b', run: toggleMark('**') },
+            { key: 'Mod-i', run: toggleMark('*') },
+          ]),
           keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap]),
           EditorView.lineWrapping,
           EditorView.contentAttributes.of({
@@ -54,6 +60,10 @@ export function MarkdownEditor({
       }),
     });
     view.current = editor;
+    if (focus.current) {
+      editor.dispatch({ selection: { anchor: editor.state.doc.length } });
+      editor.focus();
+    }
     return () => {
       initial.current = editor.state.doc.toString();
       view.current = null;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { draftOf, isDirty, mergeSaved, type Draft } from './draft';
+import { draftOf, inputOf, isDirty, problemOf, type Draft } from './draft';
 import type { Note } from './types';
 
 const note = (over: Partial<Note> = {}): Note =>
@@ -49,29 +49,20 @@ describe('isDirty', () => {
   });
 });
 
-describe('mergeSaved', () => {
-  const submitted: Draft = { ...draftOf(note()), title: ' State ', body: 'two' };
-
-  it('takes the saved note when nothing changed during the save', () => {
-    const saved = draftOf(note({ title: 'State', body: 'two' }));
-    expect(mergeSaved(submitted, submitted, saved)).toEqual(saved);
+describe('problemOf', () => {
+  it('waits for a title and a well-formed slug', () => {
+    const d = draftOf(note());
+    expect(problemOf(d)).toBeNull();
+    expect(problemOf({ ...d, title: '  ' })).toMatch(/title/);
+    expect(problemOf({ ...d, slug: 'half-' })).toMatch(/Slug/);
   });
+});
 
-  it('keeps what was typed while the save was in flight', () => {
-    const saved = draftOf(note({ title: 'State', body: 'two' }));
-    const current = { ...submitted, body: 'two and three' };
-    const merged = mergeSaved(current, submitted, saved);
-    expect(merged.body).toBe('two and three');
-    // The untouched title takes the server's trimmed form.
-    expect(merged.title).toBe('State');
-    expect(isDirty(merged, saved)).toBe(true);
-  });
-
-  it('each field is merged on its own', () => {
-    const saved = draftOf(note({ title: 'State', body: 'two', tags: ['a'] }));
-    const current = { ...submitted, tags: 'a, b' };
-    const merged = mergeSaved(current, submitted, saved);
-    expect(merged.tags).toBe('a, b');
-    expect(merged.body).toBe('two');
+describe('inputOf', () => {
+  it('trims, splits the tags and sends the slug only when it changed', () => {
+    const d: Draft = { ...draftOf(note()), title: ' State ', tags: 'a, b, a,' };
+    expect(inputOf(d, 'state')).toMatchObject({ title: 'State', tags: ['a', 'b'], date: null });
+    expect(inputOf(d, 'state')).not.toHaveProperty('slug');
+    expect(inputOf({ ...d, slug: 'other' }, 'state').slug).toBe('other');
   });
 });
