@@ -2,12 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Watch } from 'lucide-react';
 
-import { Badge, SettingsSection } from '@/platform/components/Settings';
+import { Badge } from '@/platform/components/Settings';
 import { Alert, AlertDescription } from '@/platform/components/ui/alert';
 import { Button } from '@/platform/components/ui/button';
 import { apiErrorMessage } from '@/platform/lib/api/client';
-import { useMe } from '@/core/users/hooks/useMe';
-import { userCan } from '@/core/users/lib/permissions';
 import {
   useMiAccount,
   useDetectMiRegion,
@@ -15,13 +13,7 @@ import {
   useSetMiRegion,
   useUnlinkMi,
 } from '@/modules/health/hooks/useMiAccount';
-import {
-  REGIONS,
-  USE_HEALTH,
-  linkErrorText,
-  type MiLinkStart,
-  type MiStatus,
-} from '@/modules/health/lib/mi';
+import { REGIONS, linkErrorText, type MiLinkStart, type MiStatus } from '@/modules/health/lib/mi';
 
 const when = (iso: string | null | undefined): string =>
   iso
@@ -182,14 +174,10 @@ function Linked({ status }: { status: MiStatus }) {
   );
 }
 
-/** The Mi Fitness block of /account, for roles that may sync. */
+/** The Mi Fitness row of "Connected services" on /account. */
 export function MiAccountCard() {
-  const me = useMe().data;
-  const allowed = userCan(me, USE_HEALTH);
-  const account = useMiAccount(allowed);
+  const account = useMiAccount(true);
   const link = useMiLink();
-
-  if (!allowed) return null;
 
   const status = account.data;
   const startButton = (label: string) => (
@@ -209,7 +197,7 @@ export function MiAccountCard() {
   const failure = account.error ? apiErrorMessage(account.error) : link.start.error;
 
   return (
-    <SettingsSection title="Connected services" description="Where Daybook takes your data from.">
+    <div className="divide-y">
       <div className="flex flex-wrap items-center gap-4 p-5">
         <span className="rounded-md bg-muted p-2 text-muted-foreground">
           <Watch className="size-4" />
@@ -256,6 +244,6 @@ export function MiAccountCard() {
           {startButton('Link Mi account')}
         </div>
       ) : null}
-    </SettingsSection>
+    </div>
   );
 }

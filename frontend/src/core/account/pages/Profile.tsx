@@ -6,6 +6,7 @@ import { Badge, SettingsSection } from '@/platform/components/Settings';
 import { Button } from '@/platform/components/ui/button';
 import { Card } from '@/platform/components/ui/card';
 import { useMe } from '@/core/users/hooks/useMe';
+import { userCan } from '@/core/users/lib/permissions';
 import { useModules } from '@/platform/lib/module';
 
 /** "DU" for "Demo User", the first letter of the address without a name. */
@@ -49,6 +50,9 @@ function Row({
 export function ProfilePage() {
   const user = useMe().data ?? null;
   const modules = useModules();
+  const services = modules.flatMap(({ name, connectedService: c }) =>
+    c && userCan(user, c.requirePermission) ? [{ name, Row: c.Row }] : [],
+  );
   if (!user) return null;
   const name = user.full_name || user.email;
   return (
@@ -91,7 +95,16 @@ export function ProfilePage() {
         />
       </SettingsSection>
 
-      {modules.map(({ name, AccountSection }) => AccountSection && <AccountSection key={name} />)}
+      {services.length > 0 && (
+        <SettingsSection
+          title="Connected services"
+          description="Where Daybook takes your data from."
+        >
+          {services.map(({ name, Row }) => (
+            <Row key={name} />
+          ))}
+        </SettingsSection>
+      )}
     </div>
   );
 }

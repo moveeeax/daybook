@@ -204,6 +204,13 @@
   "health": {
     "enabled": "${HEALTH_ENABLED:-false}"
   },
+  "github": {
+    "enabled": "${GITHUB_ENABLED:-false}",
+    "client_id": "${GITHUB_CLIENT_ID:-}",
+    "client_secret": "${GITHUB_CLIENT_SECRET:-}",
+    "redirect_url": "${GITHUB_REDIRECT_URL:-}",
+    "token_key": "${GITHUB_TOKEN_KEY:-}"
+  },
   "mifit": {
     "token_key": "${MI_FITNESS_TOKEN_KEY:-}",
     "http_timeout_seconds": "${MI_FITNESS_HTTP_TIMEOUT:-20}",

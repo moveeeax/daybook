@@ -195,6 +195,26 @@ spec:
               value: {{ .Values.jobs.maxRetries | quote }}
             - name: NOTES_ENABLED
               value: {{ .Values.notes.enabled | quote }}
+            - name: GITHUB_ENABLED
+              value: {{ .Values.github.enabled | quote }}
+            - name: GITHUB_CLIENT_ID
+              value: {{ .Values.github.clientId | quote }}
+            - name: GITHUB_REDIRECT_URL
+              value: {{ .Values.github.redirectUrl | quote }}
+            {{- if .Values.github.clientSecret }}
+            - name: GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cpp-api.fullname" . }}
+                  key: github-client-secret
+            {{- end }}
+            {{- if .Values.github.tokenKey }}
+            - name: GITHUB_TOKEN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cpp-api.fullname" . }}
+                  key: github-token-key
+            {{- end }}
             - name: HEALTH_ENABLED
               value: {{ .Values.health.enabled | quote }}
             - name: MI_FITNESS_HTTP_TIMEOUT
