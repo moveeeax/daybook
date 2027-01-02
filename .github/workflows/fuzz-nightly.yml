@@ -75,7 +75,9 @@ jobs:
           # Every built harness: modules add their own.
           for bin in build-fuzz/fuzz_*; do
             t=$(basename "$bin")
-            seeds=$(find tests/fuzz/corpus tests/modules/*/fuzz/corpus -maxdepth 1 -name "$t" | head -1)
+            # Seeds lie in tests/fuzz/ or in a module's fuzz/ folder; there may
+            # be no module with a harness at all.
+            seeds=$(find tests -type d -path "*/fuzz/corpus/$t" | head -1)
             echo "::group::$t (${SECONDS_PER_TARGET}s)"
             mkdir -p "fuzz-corpus/$t" "fuzz-reproducers/$t"
             # First dir is read-write (new inputs land there and get cached);
@@ -86,7 +88,7 @@ jobs:
                   -rss_limit_mb=2048 \
                   -print_final_stats=1 \
                   -artifact_prefix="fuzz-reproducers/$t/" \
-                  "fuzz-corpus/$t" "$seeds"; then
+                  "fuzz-corpus/$t" ${seeds:+"$seeds"}; then
               echo "::error title=$t crashed::reproducer input uploaded in the fuzz-reproducers artifact (dir $t/)"
               status=1
             fi
