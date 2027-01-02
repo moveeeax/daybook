@@ -19,6 +19,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "modules/notes/Permission.hpp"
 #include "modules/notes/data/NoteRepository.hpp"
 #include "modules/notes/domain/Slug.hpp"
 #include "platform/http/FieldChecks.hpp"
@@ -113,6 +114,7 @@ void note_fields(Validation::Errors& errs, const json& body, bool create) {
 
 void NotesController::listNotes(const HttpRequestPtr& req, Callback&& callback) {
     API_REQUIRE_OWNER(req, callback, owner);
+    API_REQUIRE_PERMISSION(req, callback, Notes::kUsePermission);
     if (!has_account(owner, callback)) {
         return;
     }
@@ -147,6 +149,7 @@ void NotesController::listNotes(const HttpRequestPtr& req, Callback&& callback) 
 
 void NotesController::createNote(const HttpRequestPtr& req, Callback&& callback) {
     API_REQUIRE_OWNER(req, callback, owner);
+    API_REQUIRE_PERMISSION(req, callback, Notes::kUsePermission);
     if (!has_account(owner, callback)) {
         return;
     }
@@ -181,6 +184,7 @@ void NotesController::createNote(const HttpRequestPtr& req, Callback&& callback)
 
 void NotesController::getNote(const HttpRequestPtr& req, Callback&& callback, const std::string& id) {
     API_REQUIRE_OWNER(req, callback, owner);
+    API_REQUIRE_PERMISSION(req, callback, Notes::kUsePermission);
     if (!has_account(owner, callback)) {
         return;
     }
@@ -198,6 +202,7 @@ void NotesController::getNote(const HttpRequestPtr& req, Callback&& callback, co
 
 void NotesController::updateNote(const HttpRequestPtr& req, Callback&& callback, const std::string& id) {
     API_REQUIRE_OWNER(req, callback, owner);
+    API_REQUIRE_PERMISSION(req, callback, Notes::kUsePermission);
     if (!has_account(owner, callback)) {
         return;
     }
@@ -233,6 +238,7 @@ void NotesController::updateNote(const HttpRequestPtr& req, Callback&& callback,
 
 void NotesController::deleteNote(const HttpRequestPtr& req, Callback&& callback, const std::string& id) {
     API_REQUIRE_OWNER(req, callback, owner);
+    API_REQUIRE_PERMISSION(req, callback, Notes::kUsePermission);
     if (!has_account(owner, callback)) {
         return;
     }

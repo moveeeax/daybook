@@ -13,6 +13,7 @@ includes it. There are no generators: copy `src/modules/notes/`.
 | Where | What |
 | --- | --- |
 | `src/modules/<name>/Module.{hpp,cpp}` | a `Platform::Feature` (`src/platform/module/Feature.hpp`): name, public paths, startup, job types, periodic tasks |
+| `src/modules/<name>/Permission.hpp` | its role bits, if it has any |
 | `src/modules/<name>/{api,app,domain,data}/` | HTTP, use cases, types and rules, storage; `emails/` or `jobs/` where needed |
 | `frontend/src/modules/<name>/` | `index.tsx` exports a `FrontModule` (`frontend/src/platform/lib/module.ts`): routes, admin tiles, account link, user card. Module-only types go in `lib/` (see notes' `lib/types.ts`) |
 | `migrations/modules/<name>/` | its schema |
@@ -59,6 +60,21 @@ TypeScript export. `remove-module` relies on that.
     `.github/workflows/ci.yml`.
 11. Run `python3 scripts/gates`, add a
     [changelog fragment](../changelog.d/README.md) and push.
+
+### Role permissions
+
+For a module that only some roles may use (see `modules/notes`):
+
+1. `src/modules/<name>/Permission.hpp`: `k<Something>Permission`, one bit. Bits
+   2 to 29 are shared by all modules and the core (`core/users/domain/Role.hpp`).
+   Take one that was never used: roles keep the bits of a removed module.
+2. `API_REQUIRE_PERMISSION(req, callback, <bit>)` in every handler.
+3. In `index.tsx`, the same value in `permissions` (the Roles page shows it) and
+   in `requirePermission` on the routes. A test in `frontend/src/app/` compares
+   the two sides.
+4. If existing users must keep access, a migration that adds the bit to the
+   roles (`101_notes_permission.sql`). A changed role reaches a signed-in user
+   when their access token is refreshed.
 
 ### A core part
 

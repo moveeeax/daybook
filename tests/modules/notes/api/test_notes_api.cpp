@@ -23,6 +23,7 @@
 
 #include "core/users/domain/Role.hpp"
 #include "e2e/openapi_check.hpp"
+#include "modules/notes/Permission.hpp"
 #include "modules/notes/api/NotesController.hpp"
 #include "platform/db/Database.hpp"
 #include "test_helpers.hpp"
@@ -38,7 +39,7 @@ constexpr const char* kBoris = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbe32";
 Security::Auth::AuthPrincipal principal(const char* who) {
     Security::Auth::AuthPrincipal p;
     p.subject = who;
-    p.raw_claims = json{{"sub", who}, {"permissions", Domain::Permission::kGeneral}};
+    p.raw_claims = json{{"sub", who}, {"permissions", Domain::Permission::kGeneral | Notes::kUsePermission}};
     return p;
 }
 
@@ -357,4 +358,15 @@ TEST_F(NotesApiTest, ANoteLinksADeal) {
     ASSERT_EQ(unlinked->statusCode(), k200OK) << std::string(unlinked->body());
     expect_matches_schema(unlinked, "PATCH", "/api/v1/notes/{id}");
     EXPECT_TRUE(body_of(unlinked)["data"]["deal_id"].is_null());
+}
+
+TEST_F(NotesApiTest, ARoleWithoutTheNotesBitIsRefused) {
+    auto who = principal(kAnna);
+    who.raw_claims["permissions"] = Domain::Permission::kGeneral;
+    auto req = TestHelpers::authed_json(who, json::object(), Get);
+    HttpResponsePtr r;
+    c.listNotes(req, [&](const HttpResponsePtr& got) { r = got; });
+    ASSERT_TRUE(r);
+    EXPECT_EQ(r->statusCode(), k403Forbidden) << std::string(r->body());
+    EXPECT_EQ(body_of(r)["required_permission"], Notes::kUsePermission);
 }

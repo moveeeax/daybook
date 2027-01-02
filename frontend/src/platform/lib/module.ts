@@ -10,6 +10,13 @@ type Icon = ComponentType<{ className?: string }>;
 
 export type RouteGuard = 'public' | 'auth' | 'confirmed' | 'admin';
 
+/** A role bit, shown as a checkbox on the admin Roles page. */
+export interface PermissionBit {
+  bit: number;
+  label: string;
+  hint?: string;
+}
+
 export interface RouteEntry {
   path: string;
   element: ReactElement;
@@ -25,6 +32,8 @@ export interface FrontModule {
   /** The backend feature's name (Module.cpp): a switched-off one is hidden. */
   name: string;
   routes: RouteEntry[];
+  /** The module's own role bits (Permission.hpp on the backend). */
+  permissions?: PermissionBit[];
   /** Tiles on the admin dashboard. */
   adminCards?: { to: string; title: string; description: string; icon: Icon }[];
   /** Shown next to the signed-in user's name in the navigation. */

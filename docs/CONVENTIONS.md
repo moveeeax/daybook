@@ -228,7 +228,7 @@ These don't fall out of reading the code; they were learned the hard way.
 - **`schema.gen.ts`** is a committed stub so `git clone` builds; `npm run gen:api` (or `make frontend-gen-api`) regenerates it from `docs/openapi.yaml`. CI always regenerates before `tsc`.
 - **HttpOnly cookies — not readable from JS.** Sessions live in `__Host-access` + `__Host-refresh`; the SPA relies on `useMe()` (TanStack Query) to check auth.
 - **Same-origin only.** Dev: Vite proxy `/api → :8080`. Prod: nginx `proxy_pass /api → app:8080`. No CORS config needed.
-- **Permission bitmask mirror.** `frontend/src/core/users/lib/permissions.ts` duplicates `Domain::Permission::k*` — change both together (a drift test enforces it).
+- **Permission bitmask mirror.** `frontend/src/core/users/lib/permissions.ts` duplicates `Domain::Permission::k*` — change both together (a drift test enforces it). A module's bits live in its own `Permission.hpp` and `index.tsx` ([MODULES.md](MODULES.md) "Role permissions").
 - **No auto-login after register** — the flow goes to `/account/check-email`; the user clicks the email link, then logs in.
 - **Self-protection in the admin UI.** The backend returns 400 on self-delete / self-role-change; the UI disables those controls when `me.id === target.id`.
 

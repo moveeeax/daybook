@@ -423,7 +423,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          RELEVANT: '^(frontend/|docs/openapi\.yaml$|\.github/workflows/ci\.yml$)'
+          RELEVANT: '^(frontend/|src/modules/[^/]+/Permission\.hpp$|docs/openapi\.yaml$|\.github/workflows/ci\.yml$)'
         run: |
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             changed=$(gh api --paginate \

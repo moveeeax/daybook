@@ -165,7 +165,7 @@ components:
       properties:
         id:          { type: integer }
         name:        { type: string }
-        permissions: { type: integer, description: Bitmask — Domain::Permission::k* }
+        permissions: { type: integer, description: Bitmask — Domain::Permission::k* and the modules' Permission.hpp }
         is_default:  { type: boolean }
 
     # Mirrors Domain::to_json(User) in src/core/users/domain/User.hpp.
@@ -339,6 +339,7 @@ paths:
                   tags: { type: array, items: { $ref: '#/components/schemas/NoteFacet' } }
         '400': { description: 'Bad query (invalid_query): project or deal_id not an id, from or to not a calendar day, or to before from' }
         '401': { description: Not authenticated }
+        '403': { description: 'The role has no notes permission' }
         '404': { description: Notes module disabled }
     post:
       summary: Add a note
@@ -361,6 +362,7 @@ paths:
                   data: { $ref: '#/components/schemas/Note' }
         '400': { description: Validation failed }
         '401': { description: Not authenticated }
+        '403': { description: 'The role has no notes permission' }
         '404': { description: Notes module disabled }
         '409': { description: Another note of the caller has this slug (slug_taken) }
   /api/v1/notes/{id}:
@@ -381,6 +383,7 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Note' }
         '401': { description: Not authenticated }
+        '403': { description: 'The role has no notes permission' }
         '404': { description: 'Notes module disabled, or not the caller''s note' }
     patch:
       summary: Edit a note (the fields given)
@@ -403,6 +406,7 @@ paths:
                   data: { $ref: '#/components/schemas/Note' }
         '400': { description: Validation failed }
         '401': { description: Not authenticated }
+        '403': { description: 'The role has no notes permission' }
         '404': { description: 'Notes module disabled, or not the caller''s note' }
         '409': { description: Another note of the caller has this slug (slug_taken) }
     delete:
@@ -412,6 +416,7 @@ paths:
       responses:
         '204': { description: Deleted }
         '401': { description: Not authenticated }
+        '403': { description: 'The role has no notes permission' }
         '404': { description: 'Notes module disabled, or not the caller''s note' }
   /:
     get:

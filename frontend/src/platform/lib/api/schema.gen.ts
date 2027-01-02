@@ -63,6 +63,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The role has no notes permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Notes module disabled */
                 404: {
                     headers: {
@@ -107,6 +114,13 @@ export interface paths {
                 };
                 /** @description Not authenticated */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no notes permission */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -173,6 +187,13 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The role has no notes permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Notes module disabled, or not the caller's note */
                 404: {
                     headers: {
@@ -205,6 +226,13 @@ export interface paths {
                 };
                 /** @description Not authenticated */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no notes permission */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -257,6 +285,13 @@ export interface paths {
                 };
                 /** @description Not authenticated */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no notes permission */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -2244,7 +2279,7 @@ export interface components {
         Role: {
             id: number;
             name: string;
-            /** @description Bitmask — Domain::Permission::k* */
+            /** @description Bitmask — Domain::Permission::k* and the modules' Permission.hpp */
             permissions: number;
             is_default: boolean;
         };
