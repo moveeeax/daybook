@@ -1,0 +1,1 @@
+Redesigned the Health page (tabs for overview, sleep, activity, heart, body and data; a period kept in the address; comparison with the previous period; weekly means for long periods) and the Notes page (previews in the list, one panel); the Account page is now a settings layout; content pages now share the width of the admin tables.

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { FileText, Plus, Search, X } from 'lucide-react';
 
 import { useNote, useNoteList } from '@/modules/notes/hooks/useNotes';
-import { noteDay, noteMonth, type Note } from '@/modules/notes/lib';
+import { excerpt, noteDay, noteMonth, type Note } from '@/modules/notes/lib';
 import { Button } from '@/platform/components/ui/button';
 import { Input } from '@/platform/components/ui/input';
 import { apiErrorMessage } from '@/platform/lib/api/client';
@@ -67,8 +67,8 @@ function OpenNote({ id }: { id: string }) {
 }
 
 /**
- * Notes as one screen: filters, the list by month and the open note. On a
- * narrow screen the list and the note are two screens.
+ * Notes as one panel of the page's width: filters, the list by month and the
+ * open note. On a narrow screen the list and the note are two screens.
  */
 export function NotesPage() {
   const { id } = useParams();
@@ -112,12 +112,12 @@ export function NotesPage() {
       onClick={() => pick(c.filter)}
       className={cn(
         ITEM,
-        'flex w-full justify-between gap-2 px-3 py-2 text-left',
-        same(c.filter, filter) && 'bg-accent font-medium',
+        'flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left',
+        same(c.filter, filter) ? 'bg-accent font-medium' : 'text-muted-foreground',
       )}
     >
       <span className="truncate">{c.label}</span>
-      <span className="text-muted-foreground">{c.count}</span>
+      <span className="text-xs tabular-nums text-muted-foreground">{c.count}</span>
     </button>
   );
 
@@ -125,122 +125,175 @@ export function NotesPage() {
   const months = new Map<string, Note[]>();
   for (const n of rows) months.set(noteMonth(n), [...(months.get(noteMonth(n)) ?? []), n]);
 
-  const newButton = (
-    <Button asChild>
-      <Link to="/notes/new" aria-label="New note">
-        <Plus className="h-4 w-4 lg:mr-1" />
-        <span className="hidden lg:inline">New note</span>
-      </Link>
-    </Button>
+  const filtered = filter.topic ?? (filter.tag ? `#${filter.tag}` : null);
+  const chip = (c: Choice) => (
+    <button
+      key={c.key}
+      type="button"
+      aria-pressed={same(c.filter, filter)}
+      onClick={() => pick(c.filter)}
+      className={cn(
+        'rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        same(c.filter, filter)
+          ? 'border-primary bg-primary text-primary-foreground'
+          : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+      )}
+    >
+      {c.label}
+    </button>
   );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem-1px)] min-h-0">
-      <aside className="hidden w-56 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-3 lg:flex">
-        {newButton}
-        <div className="mt-2">{row(everything)}</div>
-        {topics.length > 0 && (
-          <>
-            <h2 className="px-3 pt-4 text-xs text-muted-foreground">Topics</h2>
-            {topics.map(row)}
-          </>
-        )}
-        {tags.length > 0 && (
-          <>
-            <h2 className="px-3 pt-4 text-xs text-muted-foreground">Tags</h2>
-            {tags.map(row)}
-          </>
-        )}
-      </aside>
+    <div className="container mx-auto flex h-[calc(100dvh-3.5rem-1px)] min-h-[32rem] flex-col gap-4 py-4 md:py-8">
+      <div className={cn('items-center justify-between gap-3 md:flex', id ? 'hidden' : 'flex')}>
+        <h1 className="text-3xl font-bold">Notes</h1>
+        <Button asChild>
+          <Link to="/notes/new">
+            <Plus className="mr-1 h-4 w-4" />
+            New note
+          </Link>
+        </Button>
+      </div>
 
-      <section
-        aria-label="Notes"
-        className={cn(
-          'min-w-0 flex-col border-border md:flex md:w-80 md:shrink-0 md:border-r',
-          id ? 'hidden' : 'flex w-full',
-        )}
-      >
-        <div className="flex gap-2 p-3">
-          <Input
-            ref={search}
-            type="search"
-            aria-label="Search notes"
-            placeholder="Search notes"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <div className="lg:hidden">{newButton}</div>
-        </div>
-        <div className="flex shrink-0 gap-2 overflow-x-auto px-3 pb-2 lg:hidden">
-          {[{ ...everything, label: 'All' }, ...topics, ...tags].map((c) => (
-            <Button
-              key={c.key}
-              type="button"
-              size="sm"
-              variant={same(c.filter, filter) ? 'default' : 'outline'}
-              aria-pressed={same(c.filter, filter)}
-              onClick={() => pick(c.filter)}
-              className="shrink-0"
-            >
-              {c.label}
-            </Button>
-          ))}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-          {list.isPending ? (
-            <p className="p-3 text-sm text-muted-foreground">Loading…</p>
-          ) : list.isError ? (
-            <div className="space-y-2 p-3 text-sm">
-              <p role="alert" className="text-destructive">
-                {apiErrorMessage(list.error)}
+      <div className="flex min-h-0 flex-1 overflow-hidden rounded-md border bg-card">
+        <aside
+          aria-label="Filters"
+          className="hidden w-60 shrink-0 flex-col gap-5 overflow-y-auto border-r p-3 lg:flex"
+        >
+          {row(everything)}
+          {topics.length > 0 && (
+            <div className="space-y-1">
+              <h2 className="px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Topics
+              </h2>
+              {topics.map(row)}
+            </div>
+          )}
+          {tags.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="px-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Tags
+              </h2>
+              <div className="flex flex-wrap gap-1.5 px-3">{tags.map(chip)}</div>
+            </div>
+          )}
+        </aside>
+
+        <section
+          aria-label="Notes"
+          className={cn(
+            'min-w-0 flex-col md:flex md:w-96 md:shrink-0 md:border-r',
+            id ? 'hidden' : 'flex w-full',
+          )}
+        >
+          <div className="space-y-2 border-b p-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                ref={search}
+                type="search"
+                aria-label="Search notes"
+                placeholder="Search notes  (Ctrl K)"
+                className="pl-9"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-1.5 overflow-x-auto lg:hidden">
+              {[{ ...everything, label: 'All' }, ...topics, ...tags].map((c) => (
+                <span key={c.key} className="shrink-0">
+                  {chip(c)}
+                </span>
+              ))}
+            </div>
+            {filtered && (
+              <button
+                type="button"
+                onClick={() => setFilter({})}
+                className="hidden items-center gap-1 text-xs text-muted-foreground hover:text-foreground lg:flex"
+              >
+                Showing {filtered} <X className="h-3 w-3" aria-label="Clear the filter" />
+              </button>
+            )}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {list.isPending ? (
+              <p className="p-4 text-sm text-muted-foreground">Loading…</p>
+            ) : list.isError ? (
+              <div className="space-y-2 p-4 text-sm">
+                <p role="alert" className="text-destructive">
+                  {apiErrorMessage(list.error)}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
+                  Retry
+                </Button>
+              </div>
+            ) : rows.length === 0 ? (
+              <p className="p-4 text-sm text-muted-foreground">
+                {q || filtered ? 'No note matches.' : 'No notes yet.'}
               </p>
-              <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-                Retry
+            ) : (
+              [...months].map(([month, notes]) => (
+                <div key={month}>
+                  <h2 className="sticky top-0 border-b bg-card px-4 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    {month}
+                  </h2>
+                  <ul>
+                    {notes.map((n) => (
+                      <li key={n.id} className="border-b">
+                        <Link
+                          to={`/notes/${n.id}`}
+                          aria-current={n.id === id ? 'page' : undefined}
+                          className={cn(
+                            'block space-y-1 border-l-2 px-4 py-3 text-sm hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                            n.id === id ? 'border-l-primary bg-accent' : 'border-l-transparent',
+                          )}
+                        >
+                          <span className="line-clamp-2 break-words font-medium">{n.title}</span>
+                          {n.body && (
+                            <span className="line-clamp-2 break-words text-muted-foreground">
+                              {excerpt(n.body)}
+                            </span>
+                          )}
+                          <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                            <span>{noteDay(n)}</span>
+                            {n.topic && <span className="rounded border px-1.5">{n.topic}</span>}
+                            {(n.tags ?? []).map((t) => (
+                              <span key={t}>#{t}</span>
+                            ))}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            )}
+            {(list.data?.total ?? 0) > rows.length && (
+              <p className="p-4 text-xs text-muted-foreground">
+                Showing {rows.length} of {list.data?.total}. Search to find older ones.
+              </p>
+            )}
+          </div>
+        </section>
+
+        <div
+          className={cn('min-w-0 flex-1 flex-col bg-background md:flex', id ? 'flex' : 'hidden')}
+        >
+          {id === 'new' ? (
+            <NewNote topic={filter.topic ?? ''} />
+          ) : id ? (
+            <OpenNote key={id} id={id} />
+          ) : (
+            <div className="m-auto flex flex-col items-center gap-3 p-6 text-center text-sm text-muted-foreground">
+              <FileText className="h-8 w-8" />
+              Pick a note or start a new one.
+              <Button asChild variant="outline" size="sm">
+                <Link to="/notes/new">New note</Link>
               </Button>
             </div>
-          ) : rows.length === 0 ? (
-            <p className="p-3 text-sm text-muted-foreground">
-              {q || filter.topic || filter.tag ? 'No note matches.' : 'No notes yet.'}
-            </p>
-          ) : (
-            [...months].map(([month, notes]) => (
-              <div key={month}>
-                <h2 className="px-3 pb-1 pt-3 text-xs text-muted-foreground">{month}</h2>
-                <ul>
-                  {notes.map((n) => (
-                    <li key={n.id}>
-                      <Link
-                        to={`/notes/${n.id}`}
-                        aria-current={n.id === id ? 'page' : undefined}
-                        className={cn(ITEM, 'block px-3 py-2', n.id === id && 'bg-accent')}
-                      >
-                        <span className="block break-words font-medium">{n.title}</span>
-                        <span className="text-xs text-muted-foreground">{noteDay(n)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          )}
-          {(list.data?.total ?? 0) > rows.length && (
-            <p className="p-3 text-xs text-muted-foreground">
-              Showing {rows.length} of {list.data?.total}. Search to find older ones.
-            </p>
           )}
         </div>
-      </section>
-
-      <div className={cn('min-w-0 flex-1 flex-col md:flex', id ? 'flex' : 'hidden')}>
-        {id === 'new' ? (
-          <NewNote topic={filter.topic ?? ''} />
-        ) : id ? (
-          <OpenNote key={id} id={id} />
-        ) : (
-          <p className="m-auto p-6 text-sm text-muted-foreground">
-            Pick a note or start a new one.
-          </p>
-        )}
       </div>
     </div>
   );

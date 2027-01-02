@@ -20,3 +20,14 @@ export function noteMonth(n: { date?: string | null; created_at: string }): stri
   const { at, timeZone } = dayFor(n);
   return at.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone });
 }
+
+/** The start of a note's text without its Markdown marks, for a row of the list. */
+export function excerpt(body: string, length = 140): string {
+  return body
+    .replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|\*|__|`+|~~)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, length);
+}

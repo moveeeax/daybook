@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { alignToDays, dailyStats, dayOfInstant, daysInRange, nights, rangeForDays } from './series';
+import {
+  alignToDays,
+  dailyStats,
+  dayOfInstant,
+  daysInRange,
+  niceTicks,
+  nights,
+  previousRange,
+  rangeForDays,
+  weekly,
+} from './series';
 import type { SleepSession } from './types';
 
 describe('health series', () => {
@@ -50,5 +60,26 @@ describe('health series', () => {
         (r) => r.v,
       ),
     ).toEqual([null, 1]);
+  });
+
+  it('compares with the period just before', () => {
+    expect(previousRange({ from: '2026-03-08', to: '2026-03-14' })).toEqual({
+      from: '2026-03-01',
+      to: '2026-03-07',
+    });
+  });
+
+  it('draws long periods as weekly means', () => {
+    const days = daysInRange({ from: '2026-03-01', to: '2026-03-09' });
+    const values = [1, 2, 3, 4, 5, 6, 7, null, 10];
+    expect(weekly(days, [values])).toEqual({
+      days: ['2026-03-01', '2026-03-08'],
+      series: [[4, 10]],
+    });
+  });
+
+  it('picks round gridlines around the data', () => {
+    expect(niceTicks(0, 13980)).toEqual([0, 5000, 10000, 15000]);
+    expect(niceTicks(47, 53)).toEqual([46, 48, 50, 52, 54]);
   });
 });

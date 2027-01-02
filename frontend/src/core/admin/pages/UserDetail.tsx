@@ -58,7 +58,7 @@ export function AdminUserDetailPage() {
   const isSelf = me?.id === user.id;
 
   return (
-    <div className="container mx-auto max-w-2xl py-8 space-y-6">
+    <div className="container mx-auto py-8 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{user.email}</h1>
         <Button variant="ghost" asChild>
