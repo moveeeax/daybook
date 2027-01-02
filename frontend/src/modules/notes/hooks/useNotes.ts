@@ -32,8 +32,14 @@ export function useNoteList(filter: NoteFilter) {
   });
 }
 
-export function useNote(id: string) {
+/**
+ * One note. Nothing is kept after it is closed: the editor takes its fields once,
+ * so reopening must start from the server's text, not from an older copy.
+ */
+export function useNote(id: string, initial?: Note) {
   return useQuery({
+    initialData: initial?.id === id ? initial : undefined,
+    gcTime: 0,
     queryKey: noteKeys.one(id),
     queryFn: async ({ signal }) =>
       (await api.getJson<{ data: Note }>(`${BASE}/${id}`, { signal })).data,
