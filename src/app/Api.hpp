@@ -36,6 +36,7 @@
 #include "modules/github/api/GithubController.hpp"
 #include "modules/health/api/HealthDataController.hpp"
 #include "modules/health/api/MeasurementsController.hpp"
+#include "modules/money/api/MoneyController.hpp"
 #include "modules/notes/api/NotesController.hpp"
 #include "platform/http/Middleware.hpp"
 

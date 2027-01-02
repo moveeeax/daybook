@@ -248,6 +248,22 @@ notes:
 health:
   enabled: false
 
+# The money section (modules/money). The LLM settings are the same in cpp-api and
+# cpp-worker; pass apiKey with --set. Example prompts: docs/money/.
+money:
+  enabled: false
+  ratesScheduleHours: 0
+  advisorHourUtc: 7
+  llm:
+    baseUrl: ""
+    apiKey: ""
+    model: ""
+    modelVision: ""
+    promptParse: ""
+    promptAdvisor: ""
+    timeoutSeconds: 60
+    maxTokens: 2500
+
 # The GitHub section. clientSecret and tokenKey (32 random bytes, base64url
 # without padding) are the same in cpp-api and cpp-worker; pass them with --set.
 github:

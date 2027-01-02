@@ -195,6 +195,33 @@ spec:
               value: {{ .Values.jobs.maxRetries | quote }}
             - name: NOTES_ENABLED
               value: {{ .Values.notes.enabled | quote }}
+            - name: MONEY_ENABLED
+              value: {{ .Values.money.enabled | quote }}
+            - name: MONEY_RATES_SCHEDULE_HOURS
+              value: {{ .Values.money.ratesScheduleHours | quote }}
+            - name: MONEY_ADVISOR_HOUR_UTC
+              value: {{ .Values.money.advisorHourUtc | quote }}
+            - name: MONEY_LLM_BASE_URL
+              value: {{ .Values.money.llm.baseUrl | quote }}
+            - name: MONEY_LLM_MODEL
+              value: {{ .Values.money.llm.model | quote }}
+            - name: MONEY_LLM_MODEL_VISION
+              value: {{ .Values.money.llm.modelVision | quote }}
+            - name: MONEY_LLM_PROMPT_PARSE
+              value: {{ .Values.money.llm.promptParse | quote }}
+            - name: MONEY_LLM_PROMPT_ADVISOR
+              value: {{ .Values.money.llm.promptAdvisor | quote }}
+            - name: MONEY_LLM_TIMEOUT_SECONDS
+              value: {{ .Values.money.llm.timeoutSeconds | quote }}
+            - name: MONEY_LLM_MAX_TOKENS
+              value: {{ .Values.money.llm.maxTokens | quote }}
+            {{- if .Values.money.llm.apiKey }}
+            - name: MONEY_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cpp-api.fullname" . }}
+                  key: money-llm-api-key
+            {{- end }}
             - name: GITHUB_ENABLED
               value: {{ .Values.github.enabled | quote }}
             - name: GITHUB_CLIENT_ID

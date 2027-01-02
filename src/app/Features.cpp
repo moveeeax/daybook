@@ -5,6 +5,7 @@
 #include "core/users/Module.hpp"
 #include "modules/github/Module.hpp"
 #include "modules/health/Module.hpp"
+#include "modules/money/Module.hpp"
 #include "modules/notes/Module.hpp"
 
 namespace Features {
@@ -17,6 +18,7 @@ const std::vector<Platform::Feature>& all() {
         notes(),
         health(),
         github(),
+        money(),
     };
     return features;
 }
