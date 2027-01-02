@@ -3,6 +3,7 @@
 #include "core/account/Module.hpp"
 #include "core/auth/Module.hpp"
 #include "core/users/Module.hpp"
+#include "modules/github/Module.hpp"
 #include "modules/health/Module.hpp"
 #include "modules/notes/Module.hpp"
 
@@ -15,6 +16,7 @@ const std::vector<Platform::Feature>& all() {
         account(),
         notes(),
         health(),
+        github(),
     };
     return features;
 }

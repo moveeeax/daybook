@@ -16,5 +16,5 @@ export const health: FrontModule = {
       navLabel: 'Health',
     },
   ],
-  AccountSection: MiAccountCard,
+  connectedService: { requirePermission: USE_HEALTH, Row: MiAccountCard },
 };

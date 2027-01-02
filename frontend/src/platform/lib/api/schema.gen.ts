@@ -4,6 +4,571 @@
  */
 
 export interface paths {
+    "/api/v1/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's GitHub link
+         * @description Whether the server has a GitHub OAuth App (configured) and whether the caller linked their account, with the last sync's outcome. A key with scope read may call it.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["GithubStatus"];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Unlink the caller's GitHub account
+         * @description Revokes the token at GitHub (best effort) and deletes it; the repositories and mutes go with it. Refused for API keys.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unlinked */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated, or an API key (api_key_not_allowed) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not linked (github_not_linked), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/github/oauth/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start linking GitHub
+         * @description A redirect to GitHub's authorization page (scopes repo and read:org) with a one-time state (ten minutes, bound to the caller). The browser goes there; GitHub comes back to the callback. Refused for API keys.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description To https://github.com/login/oauth/authorize */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated, or an API key (api_key_not_allowed) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not set up on the server (github_not_configured), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/github/oauth/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GitHub's authorization comes back here
+         * @description Public: the one-time state names the user, who must be the one signed in on the browser. Exchanges the code, seals the token, queues a sync and redirects to /account?github=ok, denied, expired or error.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    state?: string;
+                    code?: string;
+                    error?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description To /account with the outcome */
+                302: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/github/repos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's repositories as the last sync saw them
+         * @description view attention (the default): not archived and needing something; all: not archived; archived: archived. Last push first. owner keeps one user or organisation; q matches the full name and the topics. A key with scope read may call it.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    view?: "attention" | "all" | "archived";
+                    /** @description A repository owner from owners */
+                    owner?: string;
+                    /** @description Over the full name and the topics */
+                    q?: string;
+                    /** @description Only repositories with this rule in their attention list */
+                    rule?: components["schemas"]["GithubRule"];
+                    limit?: number;
+                    offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The rows of the view, the owners and the sizes of the views */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GithubRepoList"];
+                    };
+                };
+                /** @description Bad query (invalid_query): a view or rule not in its enum */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not linked (github_not_linked), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/github/repos/{owner}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user or organisation login */
+                owner: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * One repository with its attention list
+         * @description A key with scope read may call it.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The user or organisation login */
+                    owner: string;
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The repository */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["GithubRepo"];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unknown here (github_repo_not_found), not linked (github_not_linked), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/github/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync now
+         * @description Queues one github_sync for the caller, at most once a minute (the worker runs it for everyone every six hours anyway). Refused for API keys.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Queued */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @enum {string} */
+                                status: "queued";
+                            };
+                        };
+                    };
+                };
+                /** @description Not authenticated, or an API key (api_key_not_allowed) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not linked (github_not_linked), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description A sync ran or was queued less than a minute ago (sync_too_soon, with retry_after_sec) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Job queue not enabled (jobs_disabled) */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/github/repos/{owner}/{name}/mutes/{rule}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                owner: string;
+                name: string;
+                rule: components["schemas"]["GithubRule"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Not about this: silence a rule for a repository
+         * @description Idempotent; the repository's attention list is recomputed without the rule. Refused for API keys.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    owner: string;
+                    name: string;
+                    rule: components["schemas"]["GithubRule"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The repository as it reads now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["GithubRepo"];
+                        };
+                    };
+                };
+                /** @description Not a rule (invalid_rule) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated, or an API key (api_key_not_allowed) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unknown here (github_repo_not_found), not linked (github_not_linked), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Let a rule speak again
+         * @description Idempotent; the attention list is recomputed with the rule. Refused for API keys.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    owner: string;
+                    name: string;
+                    rule: components["schemas"]["GithubRule"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The repository as it reads now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["GithubRepo"];
+                        };
+                    };
+                };
+                /** @description Not a rule (invalid_rule) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not authenticated, or an API key (api_key_not_allowed) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The role has no GitHub permission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unknown here (github_repo_not_found), not linked (github_not_linked), or GitHub module disabled (github) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/account": {
         parameters: {
             query?: never;
@@ -3149,6 +3714,113 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description An attention rule: failing checks on the default branch (checks), open Dependabot alerts (alerts), open pull requests (prs), open issues (issues), a public repository without a description, license or README (hygiene), no push for twelve months and not archived (stale).
+         * @enum {string}
+         */
+        GithubRule: "checks" | "alerts" | "prs" | "issues" | "hygiene" | "stale";
+        GithubAttentionItem: {
+            rule: components["schemas"]["GithubRule"];
+            /** @description Why, in a few words: "3 open issues", "no license, no README", "no push for 14 months" */
+            detail: string;
+            /**
+             * @description What fired, for a client that words it itself: failing_checks (checks) with branch, open_alerts (alerts), open_prs (prs) and open_issues (issues) with count, missing_basics (hygiene) with missing, never_pushed or no_recent_push (stale, the latter with months). Absent on a verdict stored before the field existed, until the next sync of the repository (every six hours) or a mute change recomputes it
+             * @enum {string}
+             */
+            code?: "failing_checks" | "open_alerts" | "open_prs" | "open_issues" | "missing_basics" | "never_pushed" | "no_recent_push";
+            /** @description failing_checks: the default branch, null when unknown */
+            branch?: string | null;
+            /** @description open_alerts, open_prs, open_issues: how many are open */
+            count?: number;
+            /** @description missing_basics: what the repository lacks, in this order */
+            missing?: ("description" | "license" | "readme")[];
+            /** @description no_recent_push: whole 30-day months since the last push */
+            months?: number;
+        };
+        GithubStatus: {
+            /** @description The server has a GitHub OAuth App and a seal key */
+            configured: boolean;
+            /** @description The caller linked their GitHub account */
+            linked: boolean;
+            /** @description The GitHub login linked */
+            login: string | null;
+            /** @description What GitHub granted ("repo", "read:org"); empty when not linked */
+            scopes: string[];
+            /** Format: date-time */
+            linked_at: string | null;
+            /**
+             * Format: date-time
+             * @description The last sync that worked; null before the first
+             */
+            synced_at: string | null;
+            /** @description Why the last sync failed; the list shown is the one before it */
+            sync_error: string | null;
+            /** @description An organisation whose repositories came back empty or forbidden: approve the app in its settings once */
+            org_hint: string | null;
+        };
+        GithubRepo: {
+            /** @description owner/name, as on GitHub (https://github.com/{full_name}) */
+            full_name: string;
+            /** @description The user or organisation login */
+            owner: string;
+            name: string;
+            /** @enum {string} */
+            visibility: "public" | "private" | "internal";
+            fork: boolean;
+            archived: boolean;
+            /** @description "" when none */
+            description: string;
+            topics: string[];
+            /** @description The SPDX id ("MIT"); "" when none */
+            license: string;
+            stars: number;
+            /**
+             * Format: date-time
+             * @description The last push; null when never pushed
+             */
+            pushed_at: string | null;
+            default_branch: string;
+            open_issues: number;
+            open_prs: number;
+            /** @description Open Dependabot alerts */
+            open_alerts: number;
+            /**
+             * @description The default branch head's check rollup; none when the branch has no checks
+             * @enum {string}
+             */
+            checks: "success" | "failure" | "pending" | "none";
+            has_readme: boolean;
+            /** @description What needs attention, in rule order, the muted rules left out; empty for an archived repository */
+            attention: components["schemas"]["GithubAttentionItem"][];
+            /** @description The rules silenced for this repository */
+            muted: components["schemas"]["GithubRule"][];
+            /** Format: date-time */
+            synced_at: string;
+        };
+        GithubRepoList: {
+            data: components["schemas"]["GithubRepo"][];
+            /** @description Rows of the view after the owner and q filters */
+            total: number;
+            limit: number;
+            offset: number;
+            /** @description Every repository owner of the caller, sorted (the filter chips) */
+            owners: string[];
+            /** @description The sizes of the three views over all the caller's repositories (the tabs) */
+            counts: {
+                /** @description How many repositories that are not archived have each rule (the tiles) */
+                rules: {
+                    checks: number;
+                    alerts: number;
+                    prs: number;
+                    issues: number;
+                    hygiene: number;
+                    stale: number;
+                };
+                attention: number;
+                all: number;
+                archived: number;
+            };
+        };
         TapeMeasurementInput: {
             /** Format: date */
             date?: string;

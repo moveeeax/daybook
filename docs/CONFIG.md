@@ -225,6 +225,11 @@ For URL components: `REDIS_HOST`, `REDIS_PORT`.
 
 | Env | JSON key | Type | Default | Notes |
 |---|---|---|---|---|
+| `GITHUB_ENABLED` | `github.enabled` | bool | `false` | Master switch for the github module (`/api/v1/github`). Switched-off routes answer 404. The worker needs it too, and `github_sync` in `WORKER_TYPES` |
+| `GITHUB_CLIENT_ID` | `github.client_id` | string | `""` | Client ID of the GitHub OAuth App. Linking and syncing need this and the three below |
+| `GITHUB_CLIENT_SECRET` | `github.client_secret` | string | `""` | The App's client secret. Never log or commit it |
+| `GITHUB_REDIRECT_URL` | `github.redirect_url` | string | `""` | The App's Authorization callback URL, `https://<host>/api/v1/github/oauth/callback` |
+| `GITHUB_TOKEN_KEY` | `github.token_key` | string | `""` | 32 random bytes, base64url without padding, that seal the users' GitHub tokens in Postgres; the same on API and worker. A new key drops every link |
 | `HEALTH_ENABLED` | `health.enabled` | bool | `false` | Master switch for the health module (`/api/v1/health`). Switched-off routes answer 404. The worker needs it too, and `mifit_sync` in `WORKER_TYPES` |
 | `MI_FITNESS_TOKEN_KEY` | `mifit.token_key` | string | `""` | Base64 of the 32-byte key that seals the Xiaomi passToken in Postgres; the same on API and worker. Empty: linking answers 503 `not_configured`. Never log or commit it |
 | `MI_FITNESS_HTTP_TIMEOUT` | `mifit.http_timeout_seconds` | int | `20` | Budget of one request to Xiaomi |

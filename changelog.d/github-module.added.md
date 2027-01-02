@@ -1,0 +1,1 @@
+GitHub section: link an account through an OAuth App and see which repositories need attention (failing checks, Dependabot alerts, open pull requests and issues, missing basics, no recent push), synced every six hours and on demand.

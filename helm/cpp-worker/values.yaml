@@ -111,7 +111,7 @@ worker:
   # MUST include "account_email" (transactional confirm/reset/change-email) and
   # "email.send" (generic ad-hoc email) — a worker that only drains "default"
   # silently leaves those jobs to pile up in Redis and no mail is ever sent.
-  types: "account_email,email.send,webhook.deliver,mifit_sync"
+  types: "account_email,email.send,webhook.deliver,mifit_sync,github_sync"
   concurrency: 2
   healthPort: 9091
   brpopTimeout: 5
@@ -251,6 +251,15 @@ affinity: {}
 # Health section (modules/health): band data and Mi Fitness sync. Off by default.
 health:
   enabled: false
+
+# The GitHub section. clientSecret and tokenKey (32 random bytes, base64url
+# without padding) are the same in cpp-api and cpp-worker; pass them with --set.
+github:
+  enabled: false
+  clientId: ""
+  clientSecret: ""
+  redirectUrl: ""
+  tokenKey: ""
 
 # Mi Fitness sync of the health section. tokenKey: base64 of 32 random bytes,
 # the same in cpp-api and cpp-worker; pass it with --set.

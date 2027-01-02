@@ -38,8 +38,8 @@ export interface FrontModule {
   adminCards?: { to: string; title: string; description: string; icon: Icon }[];
   /** Shown next to the signed-in user's name in the navigation. */
   AccountLink?: ComponentType<{ mobile?: boolean; onClick?: () => void }>;
-  /** A block of the signed-in user's own settings, on /account. */
-  AccountSection?: ComponentType;
+  /** A row of "Connected services" on /account, for roles with the bit. */
+  connectedService?: { requirePermission: number; Row: ComponentType };
   /** A card on the admin page of one user. */
   UserSection?: ComponentType<{ user: { id: string; email: string } }>;
 }
