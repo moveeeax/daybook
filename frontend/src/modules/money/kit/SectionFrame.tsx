@@ -27,7 +27,7 @@ export function SectionFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="container mx-auto max-w-3xl space-y-4 py-8">
+    <div className="container mx-auto space-y-4 py-8">
       <div>
         <h1 className="text-3xl font-bold">{headline}</h1>
         {sub && <div className="k-sub">{sub}</div>}

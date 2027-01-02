@@ -48,9 +48,13 @@ export function MonthStrip({
   const med = median(closed);
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    // A narrow screen scrolls the strip: centre the picked month, else the last one.
     const el = wrap.current;
-    if (el && el.scrollWidth > el.clientWidth + 4) el.scrollLeft = el.scrollWidth - el.clientWidth;
-  }, [year]);
+    const target = el?.querySelectorAll('button')[(month ?? (last || 12)) - 1];
+    if (!el || !target) return;
+    const box = target.getBoundingClientRect();
+    el.scrollLeft += box.left - el.getBoundingClientRect().left - (el.clientWidth - box.width) / 2;
+  }, [year, month, last]);
 
   return (
     <div className="m-strip-block">
