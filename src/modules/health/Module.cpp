@@ -38,7 +38,8 @@ void tick(int window, int hours) {
 }
 
 void schedule() {
-    if (!Core::health_enabled() || !Database::is_initialized() || !Jobs::is_initialized())
+    // The job queue comes up after the schedules (app/Core.cpp): each tick checks it.
+    if (!Core::health_enabled() || !Database::is_initialized())
         return;
     const int hours = Config::get().get<int>("mifit.sync_schedule_hours", "MI_FITNESS_SYNC_SCHEDULE_HOURS", 0);
     if (hours <= 0)
